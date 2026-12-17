@@ -41,16 +41,16 @@ without the `robot` extra).
    tt-model's cache's); when one has less free space than it needs, `up` refuses with both numbers (exit 1). Otherwise
    it asks; `--yes` answers for it, and with no terminal or with `--json` it stops with exit 2. No is exit 0, with the
    commands that download each part by hand. Nothing is said or asked when nothing is missing.
-4. **Builds the vision group** if it is absent (`tt-robotics demo vision build`, pinned images), then **serves the
-   absent groups with one `tt-model deploy up`** on a copy of `stacks/reference.yaml` that holds only them
-   (`run/stacks/reference.up.yaml`; the vision group's model is the manifest the build wrote) and reuses the running
-   ones. Each group is recorded in `run/state.json` before the deploy starts it. tt-model starts them together and
-   waits until each answers. The optional GR00T group is served (with `tt-model serve … --detach`) only with
-   `--with-optional`; it is never waited for.
+4. **Builds the vision group** if it is absent (`tt-robotics demo vision build`, pinned images), **pulls the bundles
+   tt-model does not have** (`tt-model pull BUNDLE --with-weights`), then **serves the absent groups with one
+   `tt-model deploy up`** on a copy of `stacks/reference.yaml` that holds only them (`run/stacks/reference.up.yaml`; the
+   vision group's model is the manifest the build wrote) and reuses the running ones. Each group is recorded in
+   `run/state.json` before the deploy starts it. tt-model starts them together and waits until each answers. The
+   optional GR00T group is served (with `tt-model serve … --detach`) only with `--with-optional`; it is never waited for.
 5. **Waits** for every required group to be ready, up to `--wait` seconds (default 1800).
 6. If a group does not come up, tt-model **stops every group that deploy started**, and `up` stops any group this
    run started that still does not answer; groups that were already running stay. The card names the group that
-   failed. The app is not started. Exit 1.
+   failed and quotes the first error tt-model wrote to `logs/serve.log`. The app is not started. Exit 1.
    Ctrl-C while the groups start stops what this run started (`tt-model deploy down`); a second Ctrl-C leaves them, and
    `down` stops them later. Exit 130.
 7. Runs `tt-robotics demo setup` if the MediaPipe models or sample videos are missing.

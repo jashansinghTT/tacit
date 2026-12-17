@@ -1,16 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""`demo up` on a box that does not have the stack yet (tt-cli#163, finding 1).
+"""`demo up` on a box that does not have the stack yet (tt-cli#163, findings 1 and 2).
 
-`demo up` filled a 50 GB disk in four minutes and said nothing about sizes, and Ctrl-C left its containers running with
-nothing that would stop them. Now it states what it downloads and writes, refuses when the disk cannot hold it, asks,
-and stops what it started on Ctrl-C.
+Finding 1: `demo up` filled a 50 GB disk in four minutes and said nothing about sizes, and Ctrl-C left its containers
+running with nothing that would stop them. Finding 2: on a fresh box it failed after 3 minutes because tt-model's
+`deploy up` refuses a bundle that is not pulled; the cause was only in serve.log and both hints on the card failed
+when typed. Now `demo up` states what it downloads and writes, refuses when the disk cannot hold it, asks, pulls what is
+missing, puts tt-model's first error on the card, and stops what it started on Ctrl-C.
 """
 from __future__ import annotations
 
 import io
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -18,7 +21,7 @@ from fakebox import GB, HUB, FakeBox
 from rich.console import Console
 from typer.testing import CliRunner
 
-from tt_robotics import board, disk, stack
+from tt_robotics import board, config, disk, stack
 from tt_robotics.cli import app
 from tt_robotics.cli import stack as stack_cli
 from tt_robotics.cli.ui import THEME, Failure, Ui
@@ -166,6 +169,88 @@ def test_without_a_way_to_ask_it_stops_at_once_with_the_yes_and_the_pull_lines(m
     assert box.runs == []
 
 
+# ------------------------------------------------------------------------- finding 2: a fresh box comes up
+def test_a_fresh_box_pulls_every_member_after_stating_the_size_then_serves_the_stack():
+    box = FakeBox().fresh(free_gb=400)
+    ui, out = recording_ui()
+    built = []
+    res = up(box, ui, built=built, confirm=lambda p: True)
+    assert built == ["vision"]
+    assert pulls(box) == [[TT, "pull", SPEECH, "--with-weights"], [TT, "pull", LLM, "--with-weights"]]
+    assert box.deployed() == [("up", ["vision", "speech", "llm"])]
+    assert [a[1] for a in box.runs] == ["pull", "pull", "deploy"]                 # every pull before the deploy
+    assert res["started"] == ["vision", "speech", "llm"]
+    said = out.getvalue()
+    assert said.index("This run downloads about 98 GB") < said.index(f"pull {SPEECH}  about 47 GB")
+
+
+def test_with_optional_pulls_the_optional_bundle_too():
+    box = FakeBox().fresh(free_gb=400)
+    res = up(box, with_optional=True, confirm=lambda p: True)
+    assert [a[2] for a in pulls(box)] == [SPEECH, LLM, "changh95/GR00T-N1.7-3B-p150"]
+    assert res["started"] == ["vision", "speech", "llm", "gr00t"]
+
+
+def test_a_pull_that_fails_puts_tt_models_error_on_the_card_and_serves_nothing():
+    box = FakeBox().fresh(free_gb=400)
+    box.behaviour.update(speech="pull-fail")
+    with pytest.raises(Failure) as e:
+        up(box, confirm=lambda p: True)
+    assert e.value.cause == f"Could not pull {SPEECH}"
+    assert e.value.evidence.startswith(f"error: not enough disk space for the weights {SPEECH}: needs 43.0 GB more")
+    assert e.value.actions == [f"Pull it here to see why: tt model pull {SPEECH}", "Then: tt-robotics demo up"]
+    assert box.deployed() == [] and not stack.read_state().get("groups")
+
+
+def test_a_deploy_tt_model_refuses_shows_its_first_error_and_hints_that_work():
+    """The 3-minute failure of finding 2: the card said "llm, speech, vision did not come up" and pointed at
+    `tt model logs` (no container to show) and at running it again (which failed the same way)."""
+    box = FakeBox()
+    box.behaviour.update(speech="not-pulled")        # tt-model has it in its index, but deploy up cannot find it
+    with pytest.raises(Failure) as e:
+        up(box, confirm=lambda p: True)
+    assert e.value.evidence == (f"{SPEECH} is not a pulled container package (nor a container manifest path). Pull it "
+                                f"first:  tt-model pull {SPEECH}")
+    assert e.value.actions == [f"Pull it: tt model pull {SPEECH}",
+                               f"Read what tt-model said: less {config.LOGS_DIR / 'serve.log'}",
+                               "Then: tt-robotics demo up"]
+    assert not any("tt model logs" in a for a in e.value.actions)
+    assert stack.read_state()["groups"] == {}
+
+
+def test_a_boot_failure_card_quotes_the_failed_instance_not_tt_models_summary():
+    box = FakeBox()
+    box.behaviour.update(llm="fail")
+    with pytest.raises(Failure) as e:
+        up(box, confirm=lambda p: True)
+    assert e.value.evidence == "llm: boot failed"
+    assert e.value.actions[-1] == "Try again: tt-robotics demo up"
+
+
+def test_the_card_names_a_models_log_only_while_its_container_runs():
+    box = FakeBox()
+    for g in ("vision", "speech"):
+        box.running(g)
+    box.running("llm", state="boot")                  # reused (not started here), never answers
+    with pytest.raises(Failure) as e:
+        up(box, confirm=lambda p: True)
+    assert f"See its log: tt model logs {LLM}" in e.value.actions
+
+
+def test_a_blocked_chip_names_the_bundle_that_holds_it_not_a_placeholder():
+    box = FakeBox()
+    box.container("tt-model-xvla-base-p150-default", [2], {"org.tenstorrent.tt-model": "xvla-base-p150",
+                                                          "org.tenstorrent.tt-model.repo": "changh95/xvla-base-p150"})
+    with pytest.raises(Failure) as e:
+        up(box)
+    assert e.value.actions == ["See what holds it: tt model ps", "Stop it if it is yours: tt model stop changh95/xvla-base-p150"]
+    other = FakeBox()
+    other.container("tt-inference-server-llama", [2])
+    with pytest.raises(Failure) as e:
+        up(other)
+    assert e.value.actions == ["See what holds it: tt model ps"]          # not a tt-model container: no stop line
+
+
 # ------------------------------------------------------------------------------------- finding 1: Ctrl-C
 class InterruptedDeploy(FakeBox):
     """Ctrl-C while `tt-model deploy up` waits: its containers are up and booting, and the run is interrupted (Python
@@ -212,6 +297,21 @@ def test_a_second_ctrl_c_leaves_them_to_demo_down_which_stops_them():
     assert sorted(res["stopped"]) == ["llm", "speech", "vision"] and box.items == []
 
 
+def test_ctrl_c_while_pulling_serves_nothing_and_says_how_to_go_on():
+    class InterruptedPull(FakeBox):
+        def run(self, argv, log, env=None):
+            if argv[1] == "pull":
+                raise KeyboardInterrupt
+            return super().run(argv, log, env)
+
+    box = InterruptedPull().fresh(free_gb=400)
+    ui, out = recording_ui()
+    with pytest.raises(KeyboardInterrupt):
+        up(box, ui, confirm=lambda p: True)
+    assert box.deployed() == [] and not stack.read_state().get("groups")
+    assert "Stopped before anything was served; what was downloaded stays. Go on: tt-robotics demo up" in out.getvalue()
+
+
 # --------------------------------------------------------------------------------------------- the command
 def _cli(monkeypatch, box: FakeBox, args: list[str], *, can_ask: bool = False, answer: str = ""):
     from tt_robotics import steps
@@ -237,7 +337,7 @@ def test_cli_yes_downloads_and_serves(monkeypatch):
     box = FakeBox().fresh(free_gb=400)
     res = _cli(monkeypatch, box, ["--yes"])
     assert res.exit_code == 0, res.stderr
-    assert "This run downloads about 98 GB" in res.stderr and box.deployed() == [("up", ["vision", "speech", "llm"])]
+    assert [a[2] for a in pulls(box)] == [SPEECH, LLM] and "This run downloads about 98 GB" in res.stderr
 
 
 def test_cli_no_at_the_question_is_a_clean_exit_with_the_pull_lines(monkeypatch):
@@ -260,3 +360,63 @@ def test_cli_ctrl_c_exits_130(monkeypatch):
     assert res.exit_code == 130 and "Stopped. Nothing this run started is left running" in res.stderr
 
 
+def test_every_tt_robotics_command_a_demo_up_card_names_exists():
+    """Every hint works as typed: each `tt-robotics …` line above parses with this CLI's own commands and options."""
+    import typer.main
+    root = typer.main.get_command(app)
+    lines = ["tt-robotics demo up --with-optional --json --yes", "tt-robotics demo vision build", "tt-robotics demo down",
+             "tt-robotics demo up --recipe default --port 8711 --wait 60"]
+    for line in lines:
+        args = line.split()[1:]
+        cmd, ctx = root, None
+        while hasattr(cmd, "commands") and args and args[0] in cmd.commands:
+            cmd, args = cmd.commands[args[0]], args[1:]
+        ctx = cmd.make_context(line, list(args), resilient_parsing=False)
+        assert ctx is not None, line
+
+
+# ----------------------------------------------------------------------------------------------- serve.log
+def test_first_error_reads_through_progress_bars_colours_and_tracebacks():
+    assert stack.first_error(["\x1b[31merror: nope\x1b[0m"]) == "error: nope"
+    assert stack.first_error(["Downloading 10%\r", "$ tt-model deploy up x.yaml", "  NAME  MODEL", "",
+                              "Traceback (most recent call last):", '  File "x", line 1', "    f()",
+                              "OSError: [Errno 28] No space left on device"]) == "OSError: [Errno 28] No space left on device"
+    lines = ["✗ waiting for 2 instance(s) to be ready  speech did not come up", "✗ speech: the server exited during boot",
+             "  out of device memory", "  log · alloc failed", "error: reference: speech did not come up"]
+    assert stack.first_error(lines, ["speech", "llm"]) == "speech: the server exited during boot: out of device memory"
+    assert stack.first_error(["all good", "ready"]) == ""
+
+
+def test_first_error_joins_tt_models_explanation_it_wrapped_at_80_columns():
+    """From serve.log on p06t08: without a terminal tt-model wraps its notes, and the card quoted "… printed on the"."""
+    lines = ["waiting for 1 instance(s) to be ready…", "✗ waiting for 1 instance(s) to be ready  policy did not come up  17.1s",
+             "  ✓ stopped 1 container(s)", "  ✗ policy: the container exited before the server was ready",
+             "    The engine stopped during boot. The reason is in what it printed on the", "  way out.",
+             "    log · Failed to export ASIC to Fabric node ID mapping: filesystem error: cannot create directories:",
+             "    try:", "      full log:  tt-model logs changh95/xvla-base-p150",
+             "e2e: policy did not come up; stopped the deployment (pass --keep-going to keep the instances that did)"]
+    assert stack.first_error(lines, ["policy"]) == ("policy: the container exited before the server was ready: The engine "
+                                                    "stopped during boot. The reason is in what it printed on the way out.")
+
+
+def test_log_since_reads_from_a_byte_offset_past_multibyte_lines(tmp_path):
+    log = tmp_path / "serve.log"
+    log.write_text("✓ earlier run ✓✓✓\n")
+    mark = log.stat().st_size
+    with log.open("a") as f:
+        f.write("pull 50%\rpull 100%\nerror: this run\n")
+    assert stack.log_since(log, mark) == ["pull 100%", "error: this run"]
+
+
+def test_down_names_a_command_that_works_when_a_stack_group_will_not_stop():
+    class StuckDown(FakeBox):
+        def run(self, argv, log, env=None):
+            return 1 if argv[1:3] == ["deploy", "down"] else super().run(argv, log, env)
+
+    box = StuckDown()
+    up(box)
+    with pytest.raises(Failure) as e:
+        stack.down(box.recipe, Ui(Console(file=io.StringIO())), box=box, tt_model=TT)
+    assert e.value.cause == "tt-model deploy down (llm) failed (exit 1)"
+    assert e.value.actions == [f"Try: tt model stop {LLM}"]
+    assert not re.search(r"tt model stop tt-model", " ".join(e.value.actions))

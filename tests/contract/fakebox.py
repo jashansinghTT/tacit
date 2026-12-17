@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
 """A fake box for `tt_robotics.board.Box`: containers, health URLs, open ports, processes, what is pulled and on disk,
-and what `tt-model serve` / `stop` / `deploy` do to them. Nothing touches docker, the network, the disk or a
+and what `tt-model serve` / `stop` / `pull` / `deploy` do to them. Nothing touches docker, the network, the disk or a
 chip."""
 from __future__ import annotations
 
@@ -110,6 +110,16 @@ class FakeBox(board.Box):
             return self._deploy(argv[2], Path(argv[3]), log)
         verb, target = argv[1], argv[2]
         g = next((g for g in self.recipe["groups"] if recipes.serve_target(g) == target), None)
+        if verb == "pull" and g is not None:
+            if self.behaviour.get(g["name"]) == "pull-fail":
+                log.parent.mkdir(parents=True, exist_ok=True)
+                with log.open("a") as f:
+                    f.write(f"Downloading {target}\nerror: not enough disk space for the weights {target}: needs 43.0 GB "
+                            "more, 5.0 GB free on the HF cache filesystem\n")
+                return 1
+            if self.pulled is not None:
+                self.pulled.add(target)
+            return 0
         if verb == "serve" and g is not None:
             how = self.behaviour.get(g["name"], "ready")
             if how == "fail":
@@ -135,6 +145,14 @@ class FakeBox(board.Box):
                 self.items = [c for c in self.items if c.name not in g["containers"]]
                 self.silence(g["name"])
             return 0
+        not_pulled = [g for g in groups if self.behaviour.get(g["name"]) == "not-pulled"]
+        if not_pulled:   # tt-model resolves every instance's package before it starts any
+            log.parent.mkdir(parents=True, exist_ok=True)
+            with log.open("a") as f:
+                t = recipes.serve_target(not_pulled[0])
+                f.write(f"{t} is not a pulled container package (nor a container manifest path). Pull it first:  "
+                        f"tt-model pull {t}\n")
+            return 1
         ok, bad = [], []
         for g in groups:
             how = self.behaviour.get(g["name"], "ready")

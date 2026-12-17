@@ -61,12 +61,17 @@ This run downloads about 98 GB, and its models write about 61 GB more on their f
 Download about 98 GB and serve vision, speech, llm? [y/N]:
 ```
 
-No starts nothing and prints the commands that download each part by hand (`tt robotics demo vision build`,
-`tt model pull …`). `--yes` skips the question; without a
+Yes builds the vision co-host (pulling its member images), pulls the speech and language bundles with their weights
+(`tt model pull`, one line each with its size), then serves the stack. No starts nothing and prints the commands that
+download each part by hand (`tt robotics demo vision build`, `tt model pull …`). `--yes` skips the question; without a
 terminal (or with `--json`) there is no one to ask, so `demo up` stops at once with exit 2, naming `--yes` and those
 commands. Only what is missing is counted: a bundle already pulled, weights already in the Hugging Face cache, or a
 model that has already converted its weights cost nothing again; when nothing is missing, nothing is said or asked. The
 sizes are the recipe's, measured on a QuietBox 2 (`[groups.disk]` in its recipe).
+
+When a group does not come up, the card quotes the first error tt-model wrote to `~/.tt-robotics/logs/serve.log`, and
+its hints are ones that work as typed: the `tt model pull` line for a bundle tt-model says is not pulled, the log to
+read, and `tt model logs` only for a model whose container still runs.
 
 Ctrl-C while the models start stops what this run started (each with `tt-model deploy down`) and says so; a second
 Ctrl-C leaves them running and `demo down` stops them later, because `demo up` records each group before it starts it.
