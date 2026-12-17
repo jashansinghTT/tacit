@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -80,6 +81,13 @@ print("\\n".join(f"{{a[-1]}} line {{i}}" for i in range(1, n + 1)))
     (config.RUN_DIR / "health.json").unlink(missing_ok=True)
     for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
         f.unlink()
+    # as recorded: this home's `demo up` started the reference stack's three groups (its state.json says so)
+    state = config.RUN_DIR / "state.json"
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text(json.dumps({"recipe": "default", "app": {}, "groups": {
+        g: {"container": c, "started_by_tt_robotics": True} for g, c in (
+            ("vision", "tt-model-cohost-vision-p150"), ("speech", "tt-model-cohost-speech-blackhole-p150"),
+            ("llm", "tt-model-gpt-oss-20b-blackhole-fast-p150"))}}))
     sysfs = tmp_path / "sysfs"
     for i in range(4):
         (sysfs / f"tenstorrent!{i}").mkdir(parents=True)
@@ -100,7 +108,9 @@ print("\\n".join(f"{{a[-1]}} line {{i}}" for i in range(1, n + 1)))
 
         def ps(self, served):
             (tmp_path / "ps.json").write_text(json.dumps({"served": served, "probed": False}))
-    return B()
+    yield B()
+    state.unlink(missing_ok=True)
+    shutil.rmtree(config.RUN_DIR / "stacks", ignore_errors=True)
 
 
 def _invoke(*args):
@@ -124,6 +134,27 @@ def test_one_row_per_model_with_each_co_host_member_its_chips_and_endpoints(box)
     assert by["hamer"].target == (str(manifest) if manifest.is_file() else "tacit/cohost-vision")
     assert by["llm"].stack == "reference" and by["xvla-base-p150"].stack is None
     assert {r.health for r in rows} == {"ready"} and running.free_chips(rows) == []
+
+
+def test_a_row_names_the_stack_that_started_its_container_and_no_other(box):
+    """Nate's QB2 test, finding 20: the policy-perception stack's members, and a GR00T served on its own, were labelled
+    "(reference)": any container whose name matched a recipe group was. The stack is the one whose record (this home's
+    `demo up` state, or a `serve --stack` record) started that very container."""
+    (config.RUN_DIR / "state.json").unlink()                            # nobody here ran `demo up`
+    rows = running.running()
+    assert {r.name: r.stack for r in rows if r.stack} == {}
+    assert {r.name: r.started_by for r in rows}["hamer"] == "tt"
+    rec = config.RUN_DIR / "stacks" / "policy-perception.json"         # `serve --stack policy-perception` started vision
+    rec.parent.mkdir(parents=True, exist_ok=True)
+    rec.write_text(json.dumps({"started": {"vision": {"container": "tt-model-cohost-vision-p150",
+                                                      "since": "2026-12-10T02:22:15.919364285Z", "at": 0}}}))
+    by = {r.name: r for r in running.running()}
+    assert {n for n, r in by.items() if r.stack} == {"hamer", "gaze", "rfdetr", "vggt"}
+    assert by["hamer"].stack == "policy-perception" and by["hamer"].started_by == "tt-robotics"
+    rec.write_text(json.dumps({"started": {"vision": {"container": "tt-model-cohost-vision-p150", "since": "earlier"}}}))
+    assert running.running()[0].stack is None                         # a record of an older container with that name
+    out = _invoke("status").stdout
+    assert "(reference)" not in out and "(policy-perception)" not in out
 
 
 def test_roles_are_the_same_with_or_without_a_catalog_copy(box, monkeypatch):

@@ -104,6 +104,7 @@ def plan(chips: list[int]) -> list[Model]:
         files = stacks.all_stacks()
     except stacks.StackError:
         files = []
+    recipe = running._recipe()
     out = []
     for name in names:
         s, c = served.get(name), containers.get(name)
@@ -124,7 +125,11 @@ def plan(chips: list[int]) -> list[Model]:
                  and (i.chips is None or sorted(i.chips) == m.chips) and (i.port is None or i.port == m.port)
                  and (not i.profile or not m.profile or i.profile == m.profile)]
         if found:   # several stack files can hold the same instance (vision): the one that runs it
-            st, inst = max(found, key=lambda f: _owns(f[0], f[1], name, mine[0].stack, list(containers.values())))
+            # the stack that started it, else the reference app's when the container has the name its recipe gives
+            # (status labels a row only with the stack that started it; a restore only needs the likeliest file)
+            hint = mine[0].stack or ((recipe.get("stack_name") or "reference")
+                                     if running._recipe_group(recipe, name) else None)
+            st, inst = max(found, key=lambda f: _owns(f[0], f[1], name, hint, list(containers.values())))
             m.stack, m.instance = st.path, inst.name
         m.commands = {"stop": _shown([_tt(), "model", "stop", m.target]),
                       "restore": (f"{_prog()} serve --stack {Path(m.stack).stem}" if m.stack else _shown(_serve_argv(m)))}

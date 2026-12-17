@@ -167,6 +167,21 @@ def _uptime(c, s: dict) -> int | None:
         return None
 
 
+def _stack_starts() -> dict[tuple[str, str], str]:
+    """{(container, docker's start time): stack name} for what this home's `serve --stack` started and still records
+    (`run/stacks/<name>.json`): the stack a row belongs to is the one that started that very container."""
+    out: dict[tuple[str, str], str] = {}
+    for f in sorted((config.RUN_DIR / "stacks").glob("*.json")):
+        try:
+            rec = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        for inst in (rec.get("started") or {}).values() if isinstance(rec, dict) else []:
+            if isinstance(inst, dict) and inst.get("container"):
+                out[(inst["container"], inst.get("since") or "")] = str(rec.get("stack") or f.stem)
+    return out
+
+
 def _recipe_group(recipe: dict, container: str) -> dict | None:
     return next((g for g in recipe.get("groups", []) if container in (g.get("containers") or [g.get("container")])), None)
 
@@ -180,6 +195,7 @@ def running(probe: bool = True) -> list[RunningModel]:
     except board.DockerUnavailable:
         containers = {}
     recipe, state = _recipe(), _state()
+    stack_starts = _stack_starts()
     role_of = catalog.roles(fetch=probe).get   # the same with or without a catalog copy on disk
     rows: list[tuple[RunningModel, str, str, int | None, bool | None, bool]] = []   # row, probe url, since, uptime, ready, owner
     statuses: dict[str, tuple[str, object]] = {}
@@ -197,9 +213,14 @@ def running(probe: bool = True) -> list[RunningModel]:
                 found = stacks.vision_manifest(labels.get("org.tenstorrent.tt-model"), c.image if c else None)
                 local = str(found) if found else local
             target = local if Path(local).is_file() else target
+        # the stack that started this container: the reference app's `demo up` (this home's state.json), or a
+        # `serve --stack` record; a container that only has a recipe group's name (served by hand, by another stack
+        # with an instance of the same name, or reused by `demo up`) belongs to none
+        by_stack = stack_starts.get((s.get("container", ""), c.started_at if c else ""))
+        app_started = bool(started.get("started_by_tt_robotics"))
         common = {"bundle": s.get("name", ""), "chips": c.chips if c else [], "uptime_s": _uptime(c, s), "container": s.get("container", ""),
-                  "stack": "reference" if g else None, "target": target,
-                  "started_by": "tt-robotics" if started.get("started_by_tt_robotics") else
+                  "stack": by_stack or ((recipe.get("stack_name") or "reference") if app_started else None), "target": target,
+                  "started_by": "tt-robotics" if app_started or by_stack else
                   ("tt" if s.get("backend") == "model-manager" else "other")}
         since = c.started_at if c else str(s.get("started_at"))
         if labels.get("tt.model.kind") == "cohost":
