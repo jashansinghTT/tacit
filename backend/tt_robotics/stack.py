@@ -505,11 +505,18 @@ def _rollback(box: board.Box, tt_model: str | None, by_name: dict, st: dict, nam
 # ------------------------------------------------------------------------------------------- down
 def down(recipe: dict | None, ui: Ui, *, keep_models: bool = False, box: board.Box | None = None,
          tt_model: str | None = None) -> dict:
-    """Stop the app and the groups `up` started; leave reused groups running. Idempotent."""
+    """Stop the app and the groups `up` started; leave reused groups running, and an app `ui` started unless
+    `keep_models` (stop only the app). Idempotent."""
     box = box or board.Box()
     st = read_state()
     out = {"app": None, "stopped": [], "left_running": [], "gone": []}
-    if st.get("app", {}).get("started_by_tt_robotics"):
+    if st.get("app", {}).get("by") == "ui" and not keep_models:   # the web UI on its own (`ui`), not the reference
+        info = app_info()                                                # app's: it keeps running unless asked for
+        if info and box.alive(info.get("pid") or 0):
+            ui.row("○", f"app     {info.get('url')}  left running (started by {prog()} ui; {prog()} ui --stop stops it)",
+                   "muted")
+            out["app"] = "left running"
+    elif st.get("app", {}).get("started_by_tt_robotics"):
         with ui.step("app") as s:
             out["app"] = stop_app(box)
             s.detail = out["app"]
@@ -564,6 +571,8 @@ def down(recipe: dict | None, ui: Ui, *, keep_models: bool = False, box: board.B
     if keep_models:
         st["groups"] = keep
         write_state(st)
+    elif out["app"] == "left running" and st.get("app", {}).get("by") == "ui":
+        write_state({"app": st["app"]})   # the web UI keeps running: so does its record (`ui --stop` reads it)
     elif state_path().exists():
         state_path().unlink()
     if not out["stopped"] and out["app"] in (None, "not running") and not out["left_running"]:
