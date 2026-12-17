@@ -147,7 +147,7 @@ Every model this box serves: one row per model (each co-host member too), its ch
 
 | Option | What it does |
 |---|---|
-| `--stack FILE` | Only this stack's instances (a deployment file or a name from `stacks/`). |
+| `--stack NAME` | Only this stack's instances (a built-in stack's name, or a deployment file). |
 | `--json` | Print the status as JSON on stdout. |
 
 ### `tt robotics logs`
@@ -171,5 +171,5 @@ Stop a served model: `tt model stop` for its container. A co-host stops with all
 
 | Option | What it does |
 |---|---|
-| `--stack FILE` | Stop what this stack started (a deployment file or a name from `stacks/`). |
+| `--stack NAME` | Stop what this stack started (a built-in stack's name, or a deployment file). |
 | `--json` | Print the result as JSON on stdout. |

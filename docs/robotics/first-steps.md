@@ -366,7 +366,7 @@ package's `tt_kernel_manifest.json`. Any other `tt serve` or tt-model flag after
 | `--detach` | Return once the container is up, without following the boot. |
 | `--offline` | Use only what is cached here; never download. |
 | `--json` | Print the result as JSON on stdout. |
-| `--stack FILE` | Serve a stack instead: a tt-model deployment file, or a name from `stacks/` ([stacks.md](stacks.md)). |
+| `--stack NAME` | Serve a stack instead: a built-in one by name (`reference`, `policy-perception`), or a tt-model deployment file ([stacks.md](stacks.md)). |
 | `--keep-going` | With `--stack`: keep the instances that came up when another fails. |
 
 ### `tt robotics spec`

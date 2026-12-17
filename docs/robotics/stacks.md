@@ -7,7 +7,8 @@ file, and stops exactly what it started. Back to the [guide](GUIDE.md).
 ## The file
 
 A stack is a tt-model deployment file, unchanged: `tt-model deploy up|down|status` read the same file, and unknown
-keys are refused. Two ship with TT-Robotics in `stacks/`:
+keys are refused. Two ship with TT-Robotics, inside the installed package; name them as `--stack reference` and
+`--stack policy-perception`:
 
 ```yaml
 # stacks/policy-perception.yaml: a robot policy with the perception models a robot app feeds it

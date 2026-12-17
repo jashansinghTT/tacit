@@ -190,12 +190,26 @@ def test_a_file_tt_model_would_refuse_is_refused_first(tmp_path, body, says):
 
 def test_an_unknown_stack_names_the_shipped_ones():
     res = _invoke("serve", "--stack", "nope")
-    assert res.exit_code == 2 and "No stack file nope" in res.stderr and "policy-perception, reference" in res.stderr
+    assert res.exit_code == 2 and "No stack file nope" in res.stderr
+    assert "--stack policy-perception, --stack reference" in res.stderr and str(config.STACKS_DIR) not in res.stderr
 
 
 def test_model_and_stack_together_is_a_usage_error():
     assert _invoke("serve", XVLA, "--stack", "reference").exit_code == 2
     assert _invoke("serve").exit_code == 2
+
+
+def test_serve_with_neither_names_the_built_in_stacks_as_typed(tmp_path, monkeypatch):
+    """tacit#8: the hint named stacks/reference.yaml and stacks/policy-perception.yaml, paths that exist only in a
+    checkout; an installed tool answered "No stack file stacks/reference.yaml". The names it gives are the ones that
+    work from any directory."""
+    res = _invoke("serve")
+    assert res.exit_code == 2 and "Give MODEL or --stack NAME" in res.stderr
+    assert "Stacks: --stack policy-perception, --stack reference, or --stack FILE" in res.stderr
+    assert "stacks/" not in res.stderr and ".yaml" not in res.stderr
+    monkeypatch.chdir(tmp_path)                                         # not the checkout: the names still resolve
+    for name in stacks.builtin_names():
+        assert stacks.load(name).name == name
 
 
 # ------------------------------------------------------------------------------------------------- up

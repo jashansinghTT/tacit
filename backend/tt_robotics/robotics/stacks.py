@@ -79,16 +79,26 @@ class InstanceState:
 
 
 # ---------------------------------------------------------------------------------------------- files
+def builtin_names() -> list[str]:
+    """The stacks TT-Robotics ships, as `--stack` takes them (`policy-perception`, `reference`): their files live in
+    the installed package, so a path such as `stacks/reference.yaml` exists only in a checkout (tacit#8)."""
+    return sorted(f.stem for f in config.STACKS_DIR.glob("*.yaml"))
+
+
+def typed(names: list[str] | None = None) -> str:
+    """The built-in stacks the way they are typed: `--stack policy-perception, --stack reference`."""
+    return ", ".join(f"--stack {n}" for n in (builtin_names() if names is None else names))
+
+
 def find(name_or_path: str) -> Path:
-    """A stack file by path, or by name from `stacks/` (`reference`, `policy-perception`)."""
+    """A stack file by path, or a built-in stack by name (`reference`, `policy-perception`)."""
     p = Path(name_or_path).expanduser()
     if p.is_file():
         return p
     for cand in (config.STACKS_DIR / name_or_path, config.STACKS_DIR / f"{name_or_path}.yaml"):
         if cand.is_file():
             return cand
-    raise StackError(f"No stack file {name_or_path}", detail=f"Not a file, and not one of the stacks in {config.STACKS_DIR}: "
-                     + ", ".join(sorted(f.stem for f in config.STACKS_DIR.glob("*.yaml"))), code=2)
+    raise StackError(f"No stack file {name_or_path}", detail=f"Not a file, and not a built-in stack ({typed()}).", code=2)
 
 
 def _description(text: str) -> str:

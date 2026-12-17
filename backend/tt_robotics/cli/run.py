@@ -471,8 +471,8 @@ def register(app: typer.Typer) -> None:
         model: str = typer.Argument(None, metavar="[MODEL]",
                                     help="A model from `list` (a bundle id such as changh95/GR00T-N1.6-3B-p150), a tt catalog "
                                          "name, or a local package's tt_kernel_manifest.json."),
-        stack: str = typer.Option(None, "--stack", help="Serve a stack instead: a tt-model deployment file, or a name from "
-                                                       "stacks/ (reference, policy-perception)."),
+        stack: str = typer.Option(None, "--stack", help="Serve a stack instead: a built-in one by name (reference, "
+                                                       "policy-perception), or a tt-model deployment file."),
         keep_going: bool = typer.Option(False, "--keep-going", help="--stack: keep the instances that came up when another "
                                                                    "fails (default: tt-model stops what it started)."),
         device_id: str = typer.Option(None, "--device-id", help="The chip(s) to serve it on: 3, or 0,1 for a two-chip "
@@ -493,13 +493,16 @@ def register(app: typer.Typer) -> None:
         before an unverified bundle (--yes skips it) and draws the ready card; then come the next steps (for a robot
         policy: spec, check, bench). Any other `tt serve` or tt-model flag after MODEL is passed on as typed.
 
-        --stack FILE serves several models from one tt-model deployment file: what already runs on its chips is
-        reused, a chip something else holds is refused by name, the rest starts with `tt-model deploy up`; it exits 0
-        only when every endpoint answers."""
+        --stack NAME serves several models from one tt-model deployment file (a built-in stack by name, or your own
+        file): what already runs on its chips is reused, a chip something else holds is refused by name, the rest
+        starts with `tt-model deploy up`; it exits 0 only when every endpoint answers."""
         if (model is None) == (stack is None):
-            Ui().card(Failure("Give MODEL or --stack FILE", detail="serve takes one model, or one stack file.",
-                              actions=[f"Models: {prog()} list", "Stacks: stacks/reference.yaml, stacks/policy-perception.yaml"],
-                              code=2))
+            from ..robotics import stacks
+            # the built-in stacks as they are typed: their files are in the installed package, so `stacks/…` paths
+            # exist only in a checkout (tacit#8)
+            Ui().card(Failure("Give MODEL or --stack NAME", detail="serve takes one model, or one stack: a built-in one "
+                              "by name, or a tt-model deployment file.",
+                              actions=[f"Models: {prog()} list", f"Stacks: {stacks.typed()}, or --stack FILE"], code=2))
             raise typer.Exit(2)
         if stack is not None:
             # a flag that means something only for one model is refused, never dropped: --dry-run once was, and a
@@ -540,7 +543,7 @@ def register(app: typer.Typer) -> None:
 
     @app.command("status", rich_help_panel=PANEL)
     def status_(
-        stack: str = typer.Option(None, "--stack", help="Only this stack's instances (a deployment file or a name from stacks/)."),
+        stack: str = typer.Option(None, "--stack", help="Only this stack's instances (a built-in stack's name, or a deployment file)."),
         json_out: bool = typer.Option(False, "--json", help="Print the status as JSON on stdout."),
     ) -> None:
         """Every model this box serves: one row per model (each co-host member too), its chips, endpoint and health.
@@ -571,7 +574,7 @@ def register(app: typer.Typer) -> None:
     def stop_(
         name: str = typer.Argument(None, metavar="[NAME]",
                                    help="A name from `status` (a model, or a co-host to stop all its members), a bundle id or an endpoint."),
-        stack: str = typer.Option(None, "--stack", help="Stop what this stack started (a deployment file or a name from stacks/)."),
+        stack: str = typer.Option(None, "--stack", help="Stop what this stack started (a built-in stack's name, or a deployment file)."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """Stop a served model: `tt model stop` for its container. A co-host stops with all its members.
