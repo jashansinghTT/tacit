@@ -297,6 +297,68 @@ def test_a_second_ctrl_c_leaves_them_to_demo_down_which_stops_them():
     assert sorted(res["stopped"]) == ["llm", "speech", "vision"] and box.items == []
 
 
+class InterruptedStop(InterruptedDeploy):
+    """The second Ctrl-C lands on the `nth` stop, after the ones before it went through."""
+
+    def __init__(self, nth: int):
+        super().__init__()
+        self.nth, self.downs = nth, 0
+
+    def run(self, argv, log, env=None):
+        if argv[1:3] == ["deploy", "down"]:
+            self.downs += 1
+            if self.downs == self.nth:
+                raise KeyboardInterrupt
+        return super().run(argv, log, env)
+
+
+def test_a_second_ctrl_c_part_way_names_only_what_is_still_running():
+    box = InterruptedStop(nth=2)
+    ui, out = recording_ui()
+    with pytest.raises(KeyboardInterrupt):
+        up(box, ui)
+    said = out.getvalue()
+    assert "vision  stopped (this run started it)" in said
+    assert "Left running: speech, llm. Stop them: tt-robotics demo down" in said
+    assert set(stack.read_state()["groups"]) == {"speech", "llm"}       # written as each one stopped
+    box.nth = 0
+    res = stack.down(box.recipe, Ui(Console(file=io.StringIO())), box=box, tt_model=TT)
+    assert sorted(res["stopped"]) == ["llm", "speech"] and box.items == []
+
+
+def _ctrl_c_on_sleep(monkeypatch):
+    def sleep(_s):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(stack.time, "sleep", sleep)
+
+
+def test_ctrl_c_while_waiting_stops_the_groups_this_run_started_that_are_ready_too(monkeypatch):
+    box = FakeBox()
+    box.behaviour.update(speech="boot", llm="boot")
+    ui, out = recording_ui()
+    _ctrl_c_on_sleep(monkeypatch)
+    with pytest.raises(KeyboardInterrupt):
+        up(box, ui)
+    said = out.getvalue()
+    assert "vision  chip 0  ready" in said
+    assert "Ctrl-C: stopping what this run started (vision, speech, llm)" in said
+    assert box.items == [] and stack.read_state()["groups"] == {}
+    assert "Stopped. Nothing this run started is left running" in said
+
+
+def test_ctrl_c_while_waiting_leaves_groups_it_found_running(monkeypatch):
+    box = FakeBox()
+    box.running("vision")                       # running before this run: reused, not stopped
+    box.behaviour.update(speech="boot", llm="boot")
+    ui, out = recording_ui()
+    _ctrl_c_on_sleep(monkeypatch)
+    with pytest.raises(KeyboardInterrupt):
+        up(box, ui)
+    assert "Ctrl-C: stopping what this run started (speech, llm)" in out.getvalue()
+    assert [c.name for c in box.items] == [box.group("vision")["container"]]
+    assert stack.read_state()["groups"]["vision"]["started_by_tt_robotics"] is False
+
+
 def test_ctrl_c_while_pulling_serves_nothing_and_says_how_to_go_on():
     class InterruptedPull(FakeBox):
         def run(self, argv, log, env=None):

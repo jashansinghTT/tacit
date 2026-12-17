@@ -514,8 +514,9 @@ def up(recipe: dict, ui: Ui, *, port: int | None = None, wait: float = 1800.0, b
                            + (f": {g['blocked_by']}" if g.get("blocked_by") else " (its container stopped)"), "error")
             if waiting:
                 time.sleep(poll)
-    except KeyboardInterrupt:
-        _interrupted(box, tt_model, by_name, st, [n for n in attempted if n in waiting or n in failed], ui)
+    except KeyboardInterrupt:   # every group this run started, the ready ones too: Ctrl-C stops what this run started
+        _interrupted(box, tt_model, by_name, st,
+                     [n for n in attempted if st["groups"].get(n, {}).get("started_by_tt_robotics")], ui)
         raise
     timed_out = sorted(waiting)
     for n in timed_out:
@@ -611,18 +612,21 @@ def _live(box: board.Box) -> set[str] | None:
 def _rollback(box: board.Box, tt_model: str | None, by_name: dict, st: dict, names: list[str], ui: Ui,
               only_live: bool = True) -> list[str]:
     """Stop the groups this run started (or tried to) that did not come up, if a container of theirs runs (with
-    `only_live` False, each of them: a container whose start was under way when the run was stopped may run by now)."""
+    `only_live` False, each of them: a container whose start was under way when the run was stopped may run by now).
+    state.json drops each one as it stops, so what a second Ctrl-C cuts short still names only what is left."""
     live = _live(box)
     stopped = []
     for n in names:
         if only_live and live is not None and not set(by_name[n].get("containers") or [by_name[n]["container"]]) & live:
             st["groups"].pop(n, None)
+            write_state(st)
             continue
         rc = _stop_group(box, tt_model or "tt-model", by_name[n], st["groups"].get(n, {}).get("target"))
         ui.row("✓" if rc == 0 else "✗", f"{n:<7} stopped (this run started it)", "muted" if rc == 0 else "error")
         if rc == 0:
             stopped.append(n)
             st["groups"].pop(n, None)
+            write_state(st)
     write_state(st)
     return stopped
 
@@ -630,15 +634,15 @@ def _rollback(box: board.Box, tt_model: str | None, by_name: dict, st: dict, nam
 def _interrupted(box: board.Box, tt_model: str | None, by_name: dict, st: dict, names: list[str], ui: Ui) -> None:
     """Ctrl-C while groups this run started were coming up. tt-model's `deploy up` got the same Ctrl-C and was stopped
     with this run before it could stop them, so they are stopped here; state.json still names them until each is
-    stopped, so a second Ctrl-C leaves them to `demo down`, and the last line says so."""
+    stopped, so a second Ctrl-C leaves them to `demo down`, and the last line names what it left."""
     if names:
         ui.say(f"Ctrl-C: stopping what this run started ({', '.join(names)}); Ctrl-C again leaves them running.",
                "warning")
         try:
             _rollback(box, tt_model, by_name, st, names, ui, only_live=False)
         except KeyboardInterrupt:
-            pass
-    left = [n for n in names if n in read_state().get("groups", {})]
+            write_state(st)     # what stopped before the second Ctrl-C, if its own write was cut short
+    left = [n for n in names if n in st["groups"]]
     if left:
         ui.say(f"Left running: {', '.join(left)}. Stop them: {stop_hint()}", "warning")
     else:
