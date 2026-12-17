@@ -39,13 +39,16 @@ def _fail(f: Failure, json_out: bool, doc: dict | None = None) -> NoReturn:
     raise typer.Exit(f.code)
 
 
-def _read_failure(e: Exception) -> Failure:
+def _read_failure(e: Exception, path: Path) -> Failure:
     """The card for a dataset that cannot be read (read.Unsupported: exit 7, read.NotADataset: exit 2)."""
     from ..robotics.data import read as rd
 
     if isinstance(e, rd.Unsupported):
         return Failure(str(e), actions=[f"Convert it first: {e.next_step}"], code=7)
-    return Failure("Not a dataset", detail=str(e), code=2,
+    why = str(e)
+    for shown in (f"{path}: ", f"{path.expanduser()}: "):
+        why = why.removeprefix(shown)
+    return Failure(f"{tilde(path)} is not a dataset TT-Robotics can read", detail=why[:1].upper() + why[1:], code=2,
                    actions=["A LeRobot dataset has meta/info.json; a ROS 2 bag is .mcap or a rosbag2 directory "
                             "(metadata.yaml)"])
 
@@ -182,7 +185,7 @@ def register(app: typer.Typer) -> None:
             try:
                 ds = rd.read(path)
             except (rd.Unsupported, rd.NotADataset) as e:
-                raise _read_failure(e) from None
+                raise _read_failure(e, path) from None
             info, policy, notes = _policy_info(model, spec)
             try:
                 report = v.validate(ds, info, policy, v.parse_maps(maps), notes=notes)
@@ -238,7 +241,7 @@ def register(app: typer.Typer) -> None:
                     r = cv.convert(src, dst, to, v.parse_maps(maps), task=task, fps=fps, ui=ui)
                     st.detail = f"{r.episodes} episode{'s' if r.episodes != 1 else ''}, {r.frames:,} frames"
             except (rd.Unsupported, rd.NotADataset) as e:
-                raise _read_failure(e) from None
+                raise _read_failure(e, src) from None
             except v.MapError as e:
                 raise Failure("--map names nothing", detail=str(e), code=2) from None
             except cv.ConvertError as e:

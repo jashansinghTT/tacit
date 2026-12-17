@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shutil
 import sys
 import threading
@@ -337,6 +338,33 @@ def test_validate_maps_render_as_one_option():
 def test_validate_usage_errors_exit_2(args, code, cause):
     res = runner.invoke(app, ["dataset", "validate", str(DS / "lerobot-v3-droid"), *args, "--json"])
     assert res.exit_code == code and json.loads(res.stdout)["error"]["cause"] == cause, res.output
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root reads every file")
+def test_a_path_this_user_cannot_read_is_a_card_not_a_traceback(tmp_path):
+    """Nate's QB2 test, finding 17: `dataset validate /tmp` ended in a PermissionError traceback (/tmp holds other
+    users' directories). A directory it may not look into is no dataset; a dataset file it may not read says so."""
+    other = tmp_path / "scan" / "someone-else"
+    other.mkdir(parents=True)
+    (other / "metadata.yaml").write_text("x")
+    other.chmod(0o000)
+    bag = tmp_path / "locked"
+    bag.mkdir()
+    shutil.copy(next((DS / "ros2-droid").rglob("*.mcap")), bag / "ep0.mcap")
+    (bag / "ep0.mcap").chmod(0o000)
+    try:
+        res = runner.invoke(app, ["dataset", "validate", str(tmp_path / "scan"), "--spec", str(N17), "--json"])
+        err = json.loads(res.stdout)["error"]
+        assert res.exit_code == 2 and isinstance(res.exception, SystemExit), res.exception
+        assert err["cause"] == f"{tmp_path / 'scan'} is not a dataset TT-Robotics can read"
+        assert err["detail"].startswith("Not a LeRobot dataset")
+        res = runner.invoke(app, ["dataset", "validate", str(bag), "--spec", str(N17)])
+        assert res.exit_code == 2 and "Traceback" not in res.output and "Permission denied" in res.stderr
+        with pytest.raises(rd.NotADataset, match="cannot read .*ep0.mcap: Permission denied"):
+            rd.read(bag)
+    finally:
+        other.chmod(0o755)
+        (bag / "ep0.mcap").chmod(0o644)
 
 
 def test_validate_a_ros1_bag_exits_7_naming_the_converter(tmp_path):
