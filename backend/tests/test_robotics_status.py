@@ -195,7 +195,7 @@ def test_status_json_is_stable(box):
                  "endpoint": "http://127.0.0.1:21030", "health": "ready", "why": "answers", "uptime_s": 183,
                  "container": "tt-model-xvla-base-p150-default", "stack": None, "started_by": "tt",
                  "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"},
-                 "owner": None}
+                 "owner": None, "instance": None}
     assert out["models"][0]["commands"] == {"logs": "tt robotics logs vision", "stop": "tt robotics stop vision"}
     # ui: a co-host member names its model, and `bundle` the co-host the catalog lists (so it can say "running")
     whisper = next(m for m in out["models"] if m["name"] == "whisper")
@@ -326,6 +326,61 @@ def test_a_name_can_be_an_instance_a_co_host_a_bundle_id_an_endpoint_or_a_contai
     assert [r.name for r in running.resolve("tt-model-cohost-vision-p150", rows)] == ["hamer", "gaze", "rfdetr", "vggt"]
     with pytest.raises(running.NotRunning):
         running.resolve("gr00t", rows)
+
+
+def _xvla_twice(box, monkeypatch, *, other: str = "rf-e2e-other", profile: str = "default", user: str = ""):
+    """The box of the robotics e2e run on 2026-12-17 (p06t08, evidence 46-50): X-VLA unnamed on chip 0 (port 20000)
+    and the same bundle again, `tt model serve … --name rf-e2e-other`, on chip 1 (port 20011). `other=""`: the second
+    one is unnamed too, under another profile."""
+    fix = next(c for c in json.loads((FIX / "containers.json").read_text()) if c["name"] == "tt-model-xvla-base-p150-default")
+    ps = next(s for s in json.loads((FIX / "tt-model-ps.json").read_text())["served"] if s["container"] == fix["name"])
+    second = f"tt-model-xvla-base-p150-{profile}" + (f".{other}" if other else "")
+    labels = {**fix["labels"], "org.tenstorrent.tt-model.profile": profile} | (
+        {"org.tenstorrent.tt-model.instance": other} if other else {})
+    containers = [board.Container(**{**fix, "chips": [0], "ports": [20000], "user": user}),
+                  board.Container(**{**fix, "name": second, "chips": [1], "ports": [20011], "labels": labels, "user": user,
+                                     "started_at": "2026-12-10T18:55:40.000000000Z"})]
+    box.ps([{**ps, "port": 20000, "base_url": "http://127.0.0.1:20000/v1"},
+            {**ps, "container": second, "port": 20011, "base_url": "http://127.0.0.1:20011/v1", "profile": profile}])
+    monkeypatch.setattr(board, "Box", lambda: FakeDocker(containers))
+    return containers
+
+
+def test_each_instance_of_a_bundle_that_runs_twice_has_its_own_name(box, monkeypatch):
+    """Robotics e2e run, 2026-12-17 (evidence 37, 48, 49): two X-VLAs, one served with `--name rf-e2e-other`, were both
+    `xvla-base-p150` in status, and `stop xvla-base-p150` gave a card that said only "Name one: tt robotics status".
+    A `serve --name` instance goes by its instance name, as the reference stack's instances do."""
+    _xvla_twice(box, monkeypatch)
+    rows = running.running(probe=False)
+    assert [(r.name, r.instance, r.chips, r.endpoint) for r in rows] == [
+        ("xvla-base-p150", None, [0], "http://127.0.0.1:20000"), ("rf-e2e-other", "rf-e2e-other", [1], "http://127.0.0.1:20011")]
+    res = _invoke("status")
+    assert [ln.split()[0] for ln in res.stdout.splitlines()[1:]] == ["xvla-base-p150", "rf-e2e-other"]
+    out = json.loads(_invoke("status", "--json").stdout)["models"]
+    assert [(m["name"], m["instance"], m["commands"]["stop"]) for m in out] == [
+        ("xvla-base-p150", None, "tt robotics stop xvla-base-p150"), ("rf-e2e-other", "rf-e2e-other", "tt robotics stop rf-e2e-other")]
+    assert [r.name for r in running.resolve("xvla-base-p150", rows)] == ["xvla-base-p150"]
+    assert [r.name for r in running.resolve("rf-e2e-other", rows)] == ["rf-e2e-other"]
+    assert [r.name for r in running.resolve("http://127.0.0.1:20011", rows)] == ["rf-e2e-other"]
+    # the bundle id means both: the card names each one by its status name, where it runs, and the command for it
+    n = len(box.calls)
+    res = _invoke("stop", XVLA, "--json")
+    err = json.loads(res.stdout)["error"]
+    assert res.exit_code == 2 and len(box.calls) == n + 1             # only the ps: nothing was stopped
+    assert err["cause"] == f"{XVLA} matches 2 running models" and err["consequence"] == "Nothing was stopped."
+    assert err["detail"] == "xvla-base-p150: chip 0, http://127.0.0.1:20000\nrf-e2e-other: chip 1, http://127.0.0.1:20011"
+    assert [a["label"] for a in err["actions"]] == ["Name one: tt-robotics stop xvla-base-p150",
+                                                    "Name one: tt-robotics stop rf-e2e-other"]
+    res = _invoke("logs", XVLA)
+    assert res.exit_code == 2 and "Name one: tt-robotics logs rf-e2e-other" in res.stderr
+
+
+def test_two_containers_that_would_share_a_name_each_go_by_their_container_s(box, monkeypatch):
+    """The same package unnamed under two profiles (or one instance name in two packages): no name means both."""
+    _xvla_twice(box, monkeypatch, other="", profile="p150x2")
+    rows = running.running(probe=False)
+    assert [r.name for r in rows] == ["xvla-base-p150-default", "xvla-base-p150-p150x2"]
+    assert [r.name for r in running.resolve("xvla-base-p150-p150x2", rows)] == ["xvla-base-p150-p150x2"]
 
 
 # ---------------------------------------------------------------------------------------------- stop
@@ -493,3 +548,15 @@ def test_api_logs_gives_the_last_lines_and_the_command(api):
     assert got["command"] == "tt robotics logs xvla-base-p150 --follow"
     assert api.get("/api/robotics/logs/whisper", params={"tail": 1}).json()["lines"] == ["tt-model-cohost-speech-blackhole-p150 line 1"]
     assert api.get("/api/robotics/logs/gr00t").status_code == 404
+
+
+def test_api_stop_refuses_a_bundle_id_that_runs_twice_and_names_each(api, box, monkeypatch):
+    """A bundle id that two containers serve picked the first one in the API (the CLI refused it); each instance's
+    own name gets its own log."""
+    _xvla_twice(box, monkeypatch)
+    r = api.post("/api/robotics/stop", json={"name": XVLA, "yes": True})
+    assert r.status_code == 400 and r.json()["error"]["code"] == "ambiguous"
+    assert r.json()["error"]["message"] == (f"{XVLA} matches 2 running models: xvla-base-p150: chip 0, http://127.0.0.1:20000; "
+                                            "rf-e2e-other: chip 1, http://127.0.0.1:20011.")
+    got = api.get("/api/robotics/logs/rf-e2e-other", params={"tail": 1}).json()
+    assert got["lines"] == ["tt-model-xvla-base-p150-default.rf-e2e-other line 1"]

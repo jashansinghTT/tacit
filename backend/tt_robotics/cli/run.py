@@ -501,14 +501,28 @@ def confirm_stop(name: str, rows, *, json_out: bool) -> bool:
     return False
 
 
-def _one_container(name: str, rows) -> tuple[str, list]:
+def ambiguous(name: str, found, verb: str) -> Failure | None:
+    """The card for a name (a bundle id, a model) that several running containers answer to: each one by the name
+    `status` gives it (one per container), its chips and endpoint, and the command that names it."""
+    firsts = [r for i, r in enumerate(found) if all(x.container != r.container for x in found[:i])]   # one per container
+    if len(firsts) < 2:
+        return None
+    where = [f"{r.group or r.name}: chip {','.join(map(str, r.chips)) or '-'}"
+             + (f", co-host ({', '.join(x.name for x in found if x.container == r.container)})" if r.group else f", {r.endpoint}")
+             for r in firsts]
+    return Failure(f"{name} matches {len(firsts)} running models", detail="\n".join(where),
+                   consequence="Nothing was stopped." if verb == "stop" else "",
+                   actions=[f"Name one: {prog()} {verb} {r.group or r.name}" for r in firsts], code=2)
+
+
+def _one_container(name: str, rows, verb: str = "stop") -> tuple[str, list]:
     """The container `name` means, as (tt's name for it, its rows). A co-host member alone is a usage error: it
     stops and logs with its co-host."""
     from ..robotics import running
     found = running.resolve(name, rows)
-    if len({r.container for r in found}) > 1:
-        raise Failure(f"{name} matches {len({r.container for r in found})} running models",
-                      detail=", ".join(sorted({r.group or r.name for r in found})), actions=[f"Name one: {prog()} status"], code=2)
+    f = ambiguous(name, found, verb)
+    if f is not None:
+        raise f
     whole = found[0].group or found[0].name
     every = [r for r in rows if r.container == found[0].container]
     return found[0].target, every if name == whole or not found[0].group else found
@@ -749,7 +763,7 @@ def register(app: typer.Typer) -> None:
         from ..robotics import running
         ui = Ui()
         try:
-            target, rows = _one_container(name, running.running(probe=False))
+            target, rows = _one_container(name, running.running(probe=False), "logs")
         except running.NotRunning:
             ui.card(Failure(f"Nothing called {name} is running", detail="Logs are read from a running model or a job.",
                             actions=[f"See what runs: {prog()} status", f"List the jobs: {prog()} demo jobs"]))

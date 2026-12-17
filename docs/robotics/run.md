@@ -23,7 +23,9 @@ llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      rea
 ```
 
 One row per model. Several models that share one process on one chip (a **co-host**, such as the vision co-host on
-chip 0) each get their own row with their own endpoint, and GROUP names the co-host. A line under the table names the
+chip 0) each get their own row with their own endpoint, and GROUP names the co-host. A bundle that runs more than once
+(tt-model's `serve --name NAME`) has a row for each, and each goes by its own NAME: the instance name, or for the
+unnamed one the bundle's; no two containers share a NAME, so `logs` and `stop` always know which one you mean. A line under the table names the
 stack that started a model (`Started by the reference stack: vision, speech, llm`): the reference app's `demo up`, or
 `serve --stack`, in this TT-Robotics home, for that very container. A model served on its own belongs to no stack, even
 when its container has the name a stack would give it. On a terminal narrower than the table, MODEL and then GROUP give
@@ -49,7 +51,7 @@ $ tt robotics status --json
 {"models": [{"name": "xvla-base-p150", "model": "changh95/xvla-base-p150", "role": "policy", "group": null,
              "chips": [3], "endpoint": "http://127.0.0.1:20000", "health": "ready", "why": "answers",
              "uptime_s": 995, "container": "tt-model-xvla-base-p150-default", "stack": null, "started_by": "tt",
-             "owner": "maria", "bundle": "changh95/xvla-base-p150",
+             "owner": "maria", "bundle": "changh95/xvla-base-p150", "instance": null,
              "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}, …],
  "app": {"running": false, "url": null, "version": null, "command": "tt robotics ui"},
  "free_chips": [], "held": [], "command": "tt robotics status"}
@@ -157,7 +159,8 @@ $ echo $?
 2
 ```
 
-NAME can be a name from `status`, a bundle id or an endpoint URL. `--stack FILE` stops what `serve --stack FILE`
+NAME can be a name from `status`, a bundle id or an endpoint URL. A bundle id that runs more than once stops nothing:
+the card names each instance, where it runs, and the command that stops it (`tt robotics stop rf-e2e-other`). `--stack FILE` stops what `serve --stack FILE`
 started and nothing that ran before it ([stacks.md](stacks.md)). Stopping is through tt, never `docker kill`: tt-model
 asks the server to shut down cleanly and, if it does not, kills it and resets the chip.
 

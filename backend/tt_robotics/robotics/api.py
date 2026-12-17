@@ -132,8 +132,9 @@ class StopBody(BaseModel):
     yes: bool = False        # stop a model this TT-Robotics home did not start (the page asked, saying whose it is)
 
 
-def _container_of(name: str):
-    """(tt's name for the container, its rows) or an error response: 404 unknown, 400 a co-host member alone."""
+def _container_of(name: str, member_ok: bool = False):
+    """(tt's name for the container, its rows) or an error response: 404 unknown, 400 a name several containers
+    answer to, or (unless `member_ok`) a co-host member alone."""
     from .. import commands
     from . import running
     try:
@@ -142,9 +143,15 @@ def _container_of(name: str):
     except running.NotRunning:
         return None, _err(404, "not_found", f"Nothing called {name} is running.",
                           {"next_step": commands.render_robotics("status")["command"]})
+    from ..cli.run import ambiguous
+    several = ambiguous(name, found, "stop")
+    if several is not None:   # a bundle id that runs more than once: the page names each by its status name
+        each = several.detail.replace("\n", "; ")
+        return None, _err(400, "ambiguous", f"{several.cause}: {each}.",
+                          {"next_step": commands.render_robotics("status")["command"]})
     first = found[0]
     every = [r for r in rows if r.container == first.container]
-    if first.group and name != first.group and len(every) > 1:
+    if first.group and name != first.group and len(every) > 1 and not member_ok:
         return None, _err(400, "cohost_member", f"{name} runs in the co-host {first.group} with "
                           f"{', '.join(r.name for r in every if r.name != first.name)}; they stop together.",
                           {"group": first.group, "next_step": commands.render_robotics("stop", first.group)["command"]})
@@ -186,8 +193,8 @@ def stop(body: StopBody):
 def logs(name: str, tail: int = 200):
     """The last `tail` lines of a running model's container log (`tt model logs NAME --tail N`), and the command."""
     from ..cli.run import model_log
-    _, error = _container_of(name)
-    if error is not None and error.status_code != 400:
+    _, error = _container_of(name, member_ok=True)
+    if error is not None:
         return error
     from . import running
     row = running.resolve(name)[0]   # a co-host member's log is its co-host's
