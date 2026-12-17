@@ -355,13 +355,13 @@ def restore(rec: dict, ui: Ui, *, skip: dict[str, str] | None = None) -> bool:
             continue
         t0 = time.monotonic()
         ui.note(f"serving {m.name} again on {m.where()}: {m.commands['restore']}")
+        from .. import serving
+        before = serving.running_container(m.target, m.container)
         err = _serve(m, log)
         m.state, m.error = ("failed", err) if err else ("restored", None)
-        if not err:   # TT-Robotics started this container: `stop` stops it without asking
-            from .. import serving
-            c = serving.running_container(m.target, m.container)
-            if c is not None:
-                serving.note_served(c, m.target)
+        c = serving.running_container(m.target, m.container)
+        if c is not None and (before is None or c.started_at != before.started_at):
+            serving.note_served(c, m.target)   # TT-Robotics started it, also when tt failed and left it running
         _save(rec, ms)
         ui.row("✓" if not err else "✗", f"Served {m.name} again" if not err else f"{m.name} was not served again",
                "success" if not err else "error", time.monotonic() - t0, m.where())

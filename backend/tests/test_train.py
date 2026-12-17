@@ -754,6 +754,8 @@ elif a[0] == "serve":
         print("✗ device  chip 2 is busy"); sys.exit(1)
     o = {k: v for k, v in zip(a, a[1:]) if k.startswith("--")}
     add(a[1], [int(x) for x in o["--device-id"].split(",")], int(o["--port"]), o["--profile"])
+    if no == "serve-late":     # the container started, but tt gave up waiting for it to be ready
+        print("✗ changh95/xvla-base-p150 stopped before the server was ready"); sys.exit(5)
 """)
     tm = tmp_path / "tt-model"
     tm.write_text(head + """
@@ -917,6 +919,17 @@ def test_a_model_that_does_not_come_back_is_a_card_and_train_restore_finishes_it
     assert out["restored"] == [rec["id"]] and out["pending"] == [] and served.models() == before
     r = CliRunner().invoke(_app(), ["train", "--restore"], env=WIDE)
     assert r.exit_code == 0 and "Nothing to restore" in r.stderr
+
+
+def test_a_model_served_again_that_never_got_ready_still_counts_as_started_by_tt_robotics(home, tmp_path, fake_box, served):
+    """Nate's QB2 test, finding 19: a restore whose `tt serve` exits non-zero but leaves the container running (not
+    ready in time) started that container all the same: `stop` stops it without asking."""
+    from tt_robotics.robotics import serving
+    served.refuse("serve-late")
+    r = _take(tmp_path, "--json")
+    rec = json.loads(r.stdout)
+    assert r.exit_code == 1 and {m["name"]: m["state"] for m in rec["taken"]}[XVLA["name"]] == "failed"
+    assert XVLA["container"] in {c for c, _ in serving.served_here()}
 
 
 def test_train_restore_finishes_what_a_killed_run_took_and_leaves_a_live_run_alone(home, tmp_path, fake_box, served):

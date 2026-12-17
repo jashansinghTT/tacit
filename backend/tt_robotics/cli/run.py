@@ -201,12 +201,15 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
             code = subprocess.run(argv, check=False).returncode
         finally:
             signal.signal(signal.SIGINT, old)
-        after = serving.running_container(model) if code == 0 and not dry_run and "--print" not in argv else None
+        after = serving.running_container(model) if not dry_run and "--print" not in argv else None
         # tt exits 0 also when the user declines; next steps only for a model this run started
         if after is not None and (before is None or after.started_at != before.started_at):
-            serving.note_served(after, model)   # TT-Robotics started it: `stop` stops it without asking
-            for line in next_steps(ctx, model):
-                ui.say(f"→ {line}")
+            # TT-Robotics started it, whatever tt exited with: on Ctrl-C while it boots (5) or when it is not ready in
+            # time, tt exits non-zero and the container keeps running; `stop` must still stop it without asking
+            serving.note_served(after, model)
+            if code == 0:
+                for line in next_steps(ctx, model):
+                    ui.say(f"→ {line}")
         return code
     if dry_run or "--print" in argv:   # the plan: tt's own JSON
         proc = subprocess.run(argv, stdout=subprocess.PIPE, text=True, check=False)
@@ -226,16 +229,16 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
     from ..robotics import serving
     before = serving.running_container(model)
     code, out, said = _run_streaming(human)
-    if code != 0:
-        emit_json({"ok": False, "error": _tt_failure(out, code, human, said).to_dict()})
-        return code
     try:
-        payload = json.loads(out) if out.strip().startswith("{") else {}
+        payload = json.loads(out) if code == 0 and out.strip().startswith("{") else {}
     except ValueError:
         payload = {}
     c = serving.running_container(model, payload.get("container"))
     if c is not None and (before is None or c.started_at != before.started_at):
-        serving.note_served(c, model)
+        serving.note_served(c, model)   # also when tt failed and left it running (a cancelled wait, a timeout)
+    if code != 0:
+        emit_json({"ok": False, "error": _tt_failure(out, code, human, said).to_dict()})
+        return code
     if c is None:   # tt exits 0 when there is nothing to serve (a declined prompt): no endpoint to give
         emit_json({"ok": True, "name": model, "model": model, "chips": None, "endpoint": None, "container": None,
                    "ready": False, "command": shown, "tt": payload})
