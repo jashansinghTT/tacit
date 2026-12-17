@@ -69,7 +69,8 @@ it runs on any one chip of a QuietBox 2's two p300c cards. **CACHED** `yes` mean
 **VERIFIED** comes from tt's catalog; an unverified bundle asks before it serves.
 
 `--cached` shows only what is on the box, `--all` adds bundles built for other devices, `--refresh` reads tt's catalog
-again (a copy is kept for ten minutes), and `--json` gives the same rows to a script:
+again (a copy is kept for ten minutes, and read again sooner after a serve or a `tt model pull`, so CACHED is current),
+and `--json` gives the same rows to a script:
 
 ```console
 $ tt robotics list --json

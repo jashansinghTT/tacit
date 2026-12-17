@@ -137,6 +137,12 @@ def next_steps(ctx: typer.Context, model: str) -> list[str]:
     return steps
 
 
+def _downloaded() -> None:
+    """A serve may have downloaded the bundle and its weights: `list` reads CACHED from tt again (tacit#7)."""
+    from ..robotics import catalog
+    catalog.invalidate()
+
+
 def preflight_failure(pf: dict) -> Failure:
     """The preflight's refusal as a failure card (the same words as its `error`)."""
     e = pf["error"]
@@ -162,6 +168,8 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
             code = subprocess.run(argv, check=False).returncode
         finally:
             signal.signal(signal.SIGINT, old)
+            if not dry_run and "--print" not in argv:
+                _downloaded()
         after = serving.running_container(model) if code == 0 and not dry_run and "--print" not in argv else None
         # tt exits 0 also when the user declines; next steps only for a model this run started
         if after is not None and (before is None or after.started_at != before.started_at):
@@ -183,7 +191,10 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
     # until the end (policy's browser serve, 21Z). Its progress goes to stderr as it comes; the result is read back.
     human = [a for a in argv if a != "--json"]
     shown = shlex.join(["tt", *human[1:]])
-    code, out, said = _run_streaming(human)
+    try:
+        code, out, said = _run_streaming(human)
+    finally:
+        _downloaded()
     if code != 0:
         emit_json({"ok": False, "error": _tt_failure(out, code, human, said).to_dict()})
         return code
@@ -330,7 +341,10 @@ def serve_stack(name: str, *, keep_going: bool, json_out: bool) -> int:
         st = stacks.load(name)
         with stacks.bring_up_lock(f"serve --stack {st.name}"):   # refused before the plan is shown, not after
             _plan_rows(ui, stacks.plan(st))
-            out = stacks.up(st, keep_going=keep_going, on_line=ui.note)
+            try:
+                out = stacks.up(st, keep_going=keep_going, on_line=ui.note)
+            finally:
+                _downloaded()
         rows = _stack_rows(out["instances"])
         bad = [r for r in rows if r.health not in ("ready", "busy")]
         if bad:

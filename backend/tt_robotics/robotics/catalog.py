@@ -14,7 +14,9 @@ tt detects the device by running tt-smi, which can hang for minutes while the ch
 uninterruptible sleep here on 2026-12-10), so `device_config` reads the boards from sysfs and passes `--hw`, which
 filters exactly as detection would (v3 D17). The listing is kept for CACHE_TTL_S under `$TT_ROBOTICS_HOME/run/cache`
 (`run/` is ignored in a checkout, where the home is the repository); when tt fails or times out, an older copy is
-used and marked stale.
+used and marked stale. A kept copy is read again sooner when what it says may have changed (tacit#7: a bundle that
+had just been served showed CACHED no until the copy expired): when tt-model's install index changed after it was
+read (any `tt model pull`, or a serve that pulled), and after a `serve` here (`invalidate`).
 """
 from __future__ import annotations
 
@@ -120,6 +122,42 @@ def _cache_file(argv: list[str]) -> Path:
     return _cache_dir() / f"tt-model-list-{key}.json"
 
 
+def tt_model_index() -> Path:
+    """tt-model's install index, which every `tt model pull` and every serve that pulls a bundle writes:
+    `$XDG_CACHE_HOME/tt-model/installed.json`, or the pre-rename `tt-kernel` directory's when only that one exists
+    (tt-model's own `compat.data_dir`, which tt reads too)."""
+    base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    current, legacy = base / "tt-model", base / "tt-kernel"
+    return (legacy if not current.exists() and legacy.exists() else current) / "installed.json"
+
+
+def _fresh(kept: dict) -> bool:
+    """A kept copy is used while it is young, nothing marked it to be read again, and tt-model installed or removed
+    nothing since tt was asked for it (what tt says is CACHED comes from that index and the weights cache)."""
+    if kept.get("dirty") or time.time() - kept["fetched_at"] >= CACHE_TTL_S:
+        return False
+    try:
+        changed = tt_model_index().stat().st_mtime
+    except OSError:
+        return True
+    return changed < kept.get("asked_at", kept["fetched_at"])
+
+
+def invalidate() -> None:
+    """Have the next `list` read tt's catalog again (after a serve, which may have downloaded a bundle and its
+    weights). The copies stay on disk for `roles`, which reads them at any age."""
+    for f in _cache_dir().glob("tt-model-list-*.json"):
+        try:
+            kept = json.loads(f.read_text())
+            if not isinstance(kept, dict) or kept.get("dirty"):
+                continue
+            tmp = f.with_suffix(".part")
+            tmp.write_text(json.dumps({**kept, "dirty": True}))
+            tmp.replace(f)
+        except (OSError, ValueError):
+            continue
+
+
 def tt_models(all_: bool = False, refresh: bool = False, timeout: float = TT_TIMEOUT_S) -> tuple[dict, list[str], float, str | None]:
     """tt's catalog rows for this box (or every device): `(payload, argv, fetched_at, error)`. `error` is set when tt
     failed and an older copy was used. Raises CatalogError when tt failed and there is no copy."""
@@ -130,8 +168,9 @@ def tt_models(all_: bool = False, refresh: bool = False, timeout: float = TT_TIM
         kept = json.loads(path.read_text())
     except (OSError, ValueError):
         kept = None
-    if kept and not refresh and time.time() - kept["fetched_at"] < CACHE_TTL_S:
+    if kept and not refresh and _fresh(kept):
         return kept["payload"], argv, kept["fetched_at"], None
+    asked = time.time()
     try:
         out = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, check=False)
         if out.returncode != 0:
@@ -150,7 +189,7 @@ def tt_models(all_: bool = False, refresh: bool = False, timeout: float = TT_TIM
     now = time.time()
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".part")
-    tmp.write_text(json.dumps({"fetched_at": now, "argv": argv, "payload": payload}))
+    tmp.write_text(json.dumps({"fetched_at": now, "asked_at": asked, "argv": argv, "payload": payload}))
     tmp.replace(path)
     return payload, argv, now, None
 

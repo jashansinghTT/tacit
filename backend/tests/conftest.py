@@ -13,6 +13,7 @@ _TMP = Path(tempfile.mkdtemp(prefix="tt-robotics-test-"))
 os.environ["TT_ROBOTICS_HOME"] = str(_TMP / "home")
 os.environ["TT_ROBOTICS_DATA"] = str(_TMP)
 os.environ["TT_ROBOTICS_SEED"] = "0"
+os.environ["XDG_CACHE_HOME"] = str(_TMP / "xdg-cache")   # tt-model's install index (catalog.tt_model_index): never the box's
 # MediaPipe model files are large; reuse the real ones.
 _real_models = Path(__file__).resolve().parents[2] / "data" / "models"
 (_TMP / "models").mkdir(parents=True, exist_ok=True)

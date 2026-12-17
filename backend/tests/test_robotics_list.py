@@ -67,6 +67,7 @@ def tt(tmp_path, monkeypatch):
     monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
     for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
         f.unlink()
+    catalog.tt_model_index().unlink(missing_ok=True)
     return FakeTT(tmp_path, monkeypatch)
 
 
@@ -177,6 +178,52 @@ def test_the_catalog_is_kept_for_a_while_and_refresh_reads_it_again(tt):
     assert len(tt.calls) == 1
     catalog.list_models(refresh=True)
     assert len(tt.calls) == 2
+
+
+def _xvla_now_cached(tt) -> None:
+    """What tt reports once X-VLA's bundle and weights are on this box (a serve or a pull downloaded them)."""
+    for r in tt.payload["models"]:
+        if r["name"] == "changh95/xvla-base-p150":
+            r["cached"] = True
+    tt.write()
+
+
+def _cached(model_id: str) -> bool:
+    return next(m.cached for m in catalog.list_models().models if m.id == model_id)
+
+
+def test_cached_is_read_again_once_tt_model_installed_something(tt):
+    """tacit#7: after `tt robotics serve changh95/xvla-base-p150` downloaded it, `list` said CACHED no until --refresh
+    or the copy expired. tt-model writes its install index on every pull, so a copy older than that is read again."""
+    import os
+    import time
+    assert _cached("changh95/xvla-base-p150") is False
+    _xvla_now_cached(tt)
+    assert _cached("changh95/xvla-base-p150") is False and len(tt.calls) == 1     # nothing installed: the copy holds
+    index = catalog.tt_model_index()
+    index.parent.mkdir(parents=True, exist_ok=True)
+    index.write_text('{"changh95/xvla-base-p150": {}}')                          # `tt model pull`, or a serve that pulled
+    now = time.time()
+    os.utime(index, (now, now))                                                  # after the copy was asked for
+    assert _cached("changh95/xvla-base-p150") is True and len(tt.calls) == 2
+    assert _cached("changh95/xvla-base-p150") is True and len(tt.calls) == 2     # then the new copy holds again
+
+
+def test_a_serve_here_has_the_next_list_read_tt_again(tt, monkeypatch):
+    """tacit#7, when the index did not move (the bundle was installed before, only its weights came now): a serve
+    through TT-Robotics marks the copy, and the next list reads tt again; `roles` still reads the marked copy."""
+    from tt_robotics.robotics import serving
+    monkeypatch.setattr(serving, "running_container", lambda model, container=None: None)
+    assert _cached("changh95/xvla-base-p150") is False
+    _xvla_now_cached(tt)
+    assert runner.invoke(app, ["serve", "changh95/xvla-base-p150", "--dry-run"]).exit_code == 0
+    assert _cached("changh95/xvla-base-p150") is False                          # a dry run downloads nothing
+    res = runner.invoke(app, ["serve", "changh95/xvla-base-p150", "--yes"])
+    assert res.exit_code == 0, res.stderr
+    assert catalog.roles(fetch=False)["changh95/xvla-base-p150"] == "policy"
+    lists = len([c for c in tt.calls if c[:2] == ["model", "list"]])
+    assert _cached("changh95/xvla-base-p150") is True
+    assert len([c for c in tt.calls if c[:2] == ["model", "list"]]) == lists + 1
 
 
 def test_when_tt_fails_an_older_copy_is_used_and_marked_stale(tt, monkeypatch):
