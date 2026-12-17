@@ -5,6 +5,8 @@
 models, marks verified bundles, and agrees with `tt model list` (v3 D5, D18)."""
 from __future__ import annotations
 
+import re
+
 import pytest
 
 import qa3
@@ -66,9 +68,16 @@ def test_verified_and_unverified_look_different(listing, rec):
         first = line.split()[0] if line.split() else ""
         if first in by_id:
             seen += 1
-            want = "✓ verified" if by_id[first]["verified"] else "unverified"
+            m = by_id[first]
+            # a bundle that never becomes ready on this kind of box says so in VERIFIED (tacit#6)
+            want = "! never ready" if m.get("known_issue") else "✓ verified" if m["verified"] else "unverified"
             assert line.rstrip().endswith(want), f"{first}: {line!r} should end with {want!r}"
     assert seen == len(by_id), f"the table shows {seen} of {len(by_id)} rows"
+    if any(m.get("known_issue") for m in listing["models"]):   # and under the table, a policy to serve instead
+        said = re.search(r"! never ready: .*? A policy that does: tt robotics serve (\S+)", " ".join(r.text.split()))
+        assert said, f"no line under the table names a policy to serve instead:\n{r.text}"
+        instead = by_id.get(said.group(1))
+        assert instead and not instead.get("known_issue"), f"it names {said.group(1)}: {instead}"
     assert any(not m["verified"] for m in listing["models"]), "no unverified row to tell apart today"
 
 
