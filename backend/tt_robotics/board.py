@@ -11,7 +11,8 @@ chips; it is recognised by that name, never by the bundle's `.repo` label or the
 - `booting`: our container runs but is not ready yet (wait for it; not a conflict);
 - `absent`: no container of ours, the chips are free and no port answers;
 - `blocked`: something else holds one of its chips (another container, or the same bundle on another
-  chip), or a member port answers with no container of ours behind it. `blocked_by` says what.
+  chip), or a member port answers with no container of ours behind it. `blocked_by` says what, and `held_by`
+  names what another container serves when one holds the chip.
 
 Everything that touches the world goes through `Box` (docker, HTTP, ports, processes), so tests pass a
 fake one. Probes time out after 2 s.
@@ -197,7 +198,7 @@ def group_state(group: dict, containers: list[Container] | None, host: str, box:
     if ours is None:
         holder = next((c for c in containers if c.running and set(c.chips) & set(chips)), None)
         if holder is not None:
-            row.update(state="blocked", blocked_by=f"{holder.name} ({holder.serves}) holds chip "
+            row.update(state="blocked", held_by=holder.serves, blocked_by=f"{holder.name} ({holder.serves}) holds chip "
                                                    f"{','.join(str(x) for x in sorted(set(holder.chips) & set(chips)))}")
             return row
         busy = next((m for m in group["members"] if box.port_open(host, m["port"])), None)

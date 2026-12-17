@@ -96,6 +96,7 @@ On the skill you prepared:
 |---|---|
 | **8/9 models** in amber, GR00T **booting** or **Off (optional)**, `tt robotics demo status` says `degraded` | Expected. GR00T stays optional and down on this box (DECISIONS 37: its bundle hangs after the vision tower on this stack). Everything in this script works without it; baselines are the scripted expert. |
 | A red dot on **Box**, "A model is down" | A required group is down. `tt robotics demo status` names it; `tt robotics demo up` serves the groups that are not running and reuses the rest. |
+| **Not started** on the Box page and in the header, no dot on **Box** | The reference app was not started in this home (`demo up` has not run, or `demo down` ran): nothing is down. `tt robotics demo up` starts it; the page names any model that holds one of its chips. |
 | A step's failure card | It names the cause, what did not run and what to try (**Retry**, the log at the first error, a command). The same log is in **Runs**. |
 | "… did not start" on a step | The box refused the run (not ready yet, no consent, a format whose package is not installed); the panel shows the next step. |
 | New skill shows "No sample videos on this box yet" | `tt robotics demo setup`. |

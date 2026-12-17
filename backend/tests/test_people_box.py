@@ -131,6 +131,20 @@ def test_the_box_has_host_load_devices_and_who_serves_each_chip(api, sysfs):  # 
     assert set(by[endpoints()["hamer"].chip]["served_by"]) == {"bundle", "container", "started_by_tt_robotics"}
 
 
+def test_each_chip_says_whether_anyone_asked_for_its_group(api, sysfs):  # noqa: F811
+    """tacit#9: before `demo up` nobody asked for the reference app's groups (`requested` false: not started, not
+    down); once `demo up` ran (run/state.json names the recipe) every group was."""
+    from tt_robotics import stack
+    assert {c["id"]: c["requested"] for c in api.get("/api/box").json()["chips"]} == {0: False, 1: False, 2: False, 3: False}
+    stack.write_state({"recipe": "default", "groups": {}, "app": {}})
+    box._cache.update(at=0.0, data=None)
+    try:
+        assert {c["id"]: c["requested"] for c in api.get("/api/box").json()["chips"]} == {0: True, 1: True, 2: True, 3: True}
+    finally:
+        stack.state_path().unlink()
+        box._cache.update(at=0.0, data=None)
+
+
 def test_a_cohost_that_is_still_loading_reports_null_memory_and_the_box_still_answers(api, monkeypatch):  # noqa: F811
     """cli's cold start: the vision co-host's status said `total: null` and GET /api/box answered 500."""
     loading = {"device_owner": None, "dram_gib_per_chip": {"total": None, "members": {"hamer": {"load": 1.178, "warmup-compile": None},

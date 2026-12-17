@@ -27,7 +27,7 @@ function BoxLine() {
   const box = useBoxStatus()
   const pipeline = usePipeline()
   const s = summarizeBox(box.data, box.isError, pipeline.data)
-  const state = s.health === 'ok' ? 'ready' : s.health === 'offline' ? 'error' : s.health === 'loading' ? 'queued' : 'progress'
+  const state = s.health === 'ok' ? 'ready' : s.health === 'offline' ? 'error' : s.health === 'loading' ? 'queued' : s.health === 'idle' ? 'cancelled' : 'progress'
   return (
     <div className="flex flex-wrap items-center gap-x-vesper-3 gap-y-vesper-1 rounded-vesper-2 border border-vesper-border-tertiary bg-vesper-background-primary px-vesper-4 py-vesper-3" data-testid="pipeline-box">
       <StatusIndicator as="span" state={state} animated={state === 'progress'} label={s.label} className={MONO_STATUS} />

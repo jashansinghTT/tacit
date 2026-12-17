@@ -83,6 +83,7 @@ and seeded history. Switches, set in `localStorage` before the page loads:
 | `tt-robotics.mock.fault` = `export,train,…` | new jobs of those kinds fail at their first stage |
 | `tt-robotics.mock.gr00t` = `booting` or `down` | the optional GR00T group is not serving |
 | `tt-robotics.mock.down` = a group | a required model group is down |
+| `tt-robotics.mock.robotics` = `xvla` or `empty` | `demo up` never ran: the Box page's groups are not started, not down (`xvla`: X-VLA alone holds chip 0) |
 | `tt-robotics.mock.nojobs` = `1` | a box that has run nothing |
 | `tt-robotics.mock.nosamples` = `1` | a box whose setup has not fetched the samples |
 | `tt-robotics.mock.noextra` = `1` | MCAP and ONNX exports answer 501 (no robot extra) |

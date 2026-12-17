@@ -10,7 +10,7 @@ import { seedRobot } from './robot2'
 import { pointCloud, SCENE_DURATION, trackAt, twinAt } from './scene'
 import { silentWav } from './audio'
 import { render } from './commands'
-import { roboticsRoutes } from './robotics'
+import { referenceStarted, roboticsRoutes } from './robotics'
 import { integrateRoutes } from './integrate'
 import { trainRoutes } from './train'
 import { dataRoutes } from './datasets'
@@ -189,6 +189,15 @@ function mockBox() {
   for (const c of box.chips) for (const m of c.models) {
     m.p50_ms = Math.round((m.p50_ms ?? 0) * (0.94 + Math.random() * 0.12) * 10) / 10
     m.calls += Math.floor((performance.now() / 1000) * (m.p50_ms! < 20 ? 10 : 0.2))
+  }
+  if (!referenceStarted()) {
+    // `demo up` never ran: no group of the reference app serves, and nobody asked for one (tacit#9)
+    for (const c of box.chips) {
+      Object.assign(c, { status: 'down', requested: false, served_by: c.served_by && { ...c.served_by, container: null, started_by_tt_robotics: false }, memory: undefined })
+      for (const m of c.models) Object.assign(m, { healthy: false, p50_ms: null, busy: false, calls: 0, dram_gib: undefined })
+    }
+    box.totals = { ...box.totals, healthy: 0 }
+    return box
   }
   const downGroup = mockDownGroup() ?? (mockGr00tMode() !== 'up' ? 'gr00t' : null)
   const g = downGroup ? box.chips.find((c) => c.group === downGroup) : undefined

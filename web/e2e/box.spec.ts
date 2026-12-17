@@ -83,7 +83,50 @@ test('an optional group that is booting reads as degraded, not as an error (DECI
   await expect(page.getByTestId('nav-box')).toHaveAccessibleDescription('GR00T booting (optional)')
 })
 
+test('a reference app nobody started is not down: no alarm, the chips say not started and what runs on them (tacit#9)', async ({ page }) => {
+  test.skip(REAL, 'mock switch')
+  // only X-VLA, served with `tt robotics serve` on chip 0; `demo up` never ran
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.robotics', 'xvla'))
+  await page.goto('/box')
+  const note = page.getByTestId('box-not-started')
+  await expect(note).toContainText('The reference app is not started, so its models are not serving: nothing is down.')
+  await expect(note).toContainText('Chip 0 runs changh95/xvla-base-p150.')
+  await expect(note).toContainText('tt robotics demo up starts the reference app once chip 0 is free')
+  await expect(page.getByTestId('box-alert')).toHaveCount(0)
+  await expect(page.getByTestId('box-optional')).toHaveCount(0)
+  for (const id of [0, 1, 2, 3]) await expect(page.getByTestId(`device-${id}`)).toHaveAttribute('data-state', 'not_started')
+  await expect(page.getByTestId('device-0-held')).toHaveText('Runs changh95/xvla-base-p150')
+  await expect(page.getByTestId('model-HaMeR')).toContainText('Not started')
+  await expect(page.getByTestId('page-box')).toContainText('reference app not started')
+  const steps = page.getByTestId('serve-steps').locator('section[data-status]')
+  await expect(steps.nth(1)).toContainText('Not started · chip 0 runs changh95/xvla-base-p150')
+  await expect(steps.nth(2)).toContainText('Not started')
+  await expect(page.getByTestId('serve-steps').locator('section[data-status="failed"]')).toHaveCount(0)
+  // nothing red or amber around it: no dot on Box, a grey "Not started" in the header, no model count in the footer
+  await expect(page.getByTestId('nav-box')).not.toHaveAttribute('aria-describedby', /.+/)
+  await expect(page.getByTestId('box-menu')).toContainText('Not started')
+  await expect(page.getByTestId('box-menu')).toHaveAccessibleName(/Reference app not started/)
+  await expect(page.getByTestId('footer-stats')).toContainText('---')
+  // the Models page still shows the policy that runs
+  await page.goto('/')
+  await expect(page.getByTestId('running-table')).toContainText('changh95/xvla-base-p150')
+  await expect(page.getByTestId('nav-box')).not.toHaveAttribute('aria-describedby', /.+/)
+})
+
 for (const theme of ['light', 'dark'] as const) {
+  test(`a box whose reference app was never started has no axe violations (${theme})`, async ({ page }) => {
+    test.skip(REAL, 'mock switch')
+    await page.addInitScript((t) => {
+      localStorage.setItem('tt-robotics-theme', t)
+      localStorage.setItem('tt-robotics.mock.robotics', 'xvla')
+    }, theme)
+    await page.goto('/box')
+    await expect(page.getByTestId('box-not-started')).toBeVisible()
+    await expect(page.getByTestId('serve-steps').locator('section[data-status]').first()).toBeVisible()
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+  })
+
   test(`the box page has no axe violations (${theme})`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem('tt-robotics-theme', t), theme)
     await page.goto('/box')
