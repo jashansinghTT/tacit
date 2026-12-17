@@ -140,6 +140,24 @@ def load(name_or_path: str) -> Stack:
                  description=_description(text))
 
 
+def is_local(model: str) -> bool:
+    """A package built on this box (the vision co-host, or a manifest path): the author's own build, which tt never
+    asks about."""
+    return model == LOCAL_VISION or model.endswith(".json")
+
+
+def unverified(stack: Stack, names: list[str] | None = None) -> list[Instance]:
+    """The instances (of `names`, default every one) whose bundle tt's catalog does not mark verified: `tt serve` asks
+    before it serves one, and a stack serves through `tt-model deploy up`, which does not, so the CLI and the API ask
+    for them once (Nate #11). When tt's catalog cannot be read, every bundle counts (tt fails closed too)."""
+    from . import catalog
+    candidates = [i for i in stack.instances if (names is None or i.name in names) and not is_local(i.model)]
+    if not candidates:
+        return []     # nothing to look up: tt is not asked
+    verified = catalog.verified_ids()
+    return [i for i in candidates if verified is None or i.model.lower() not in verified]
+
+
 def all_stacks() -> list[Stack]:
     out = []
     for f in sorted(config.STACKS_DIR.glob("*.yaml")):

@@ -288,6 +288,16 @@ def ids(model_id: str | None = None) -> set[str] | None:
     return out
 
 
+def verified_ids() -> set[str] | None:
+    """The ids (lowercased) tt's catalog marks verified, from a copy no older than `list` would use; None when tt cannot
+    be read, and then nothing counts as verified (tt fails closed the same way)."""
+    try:
+        payload = tt_models(timeout=ROLE_FETCH_S)[0]
+    except CatalogError:
+        return None
+    return {i.lower() for i, group in _by_id(payload.get("models") or []).items() if any(r.get("verified") for r in group)}
+
+
 def roles(fetch: bool = True) -> dict[str, str]:
     """`{model id: "policy" | "perception"}`, the same whatever copy of the catalog is on disk: perception models from
     the recipe (always here); robot policies from tt's catalog, the copy `list` keeps at any age, read once now (at

@@ -36,10 +36,13 @@ seconds, the language model last. `demo up`:
 1. builds the vision co-host image on the box if it is not built yet (`tt robotics demo vision build`, about a
    minute when the member images are present), and fetches the MediaPipe models and sample videos the app needs if
    they are missing (`tt robotics demo setup`);
-2. serves the reference stack, [`stacks/reference.yaml`](../../stacks/reference.yaml), with one `tt-model deploy up`
+2. asks once, before anything is pulled, built or served, about the bundles it would start that tt's catalog does
+   not verify (the speech co-host, `jashansinghTT/cohost-speech-blackhole`), as `tt robotics serve` asks for one;
+   `--yes` answers for you, and without a terminal it refuses and says so;
+3. serves the reference stack, [`stacks/reference.yaml`](../../stacks/reference.yaml), with one `tt-model deploy up`
    ([stacks.md](stacks.md)): a group that already runs is reused, a chip someone else holds is refused by name, and if
    a group cannot come up only what this run started is stopped;
-3. starts the app and prints its address (port 8710, or the next free one: here 8711).
+4. starts the app and prints its address (port 8710, or the next free one: here 8711).
 
 GR00T N1.7 on chip 3 is optional and only served with `--with-optional`. On a QuietBox 2 it stalls while loading
 (December 2026), and here chip 3 served X-VLA, so `demo up` left it out and said why.
@@ -217,6 +220,7 @@ Serve the reference stack (stacks/reference.yaml; reusing what runs) and start t
 | `--port N` | Pin the app's port (default: 8710, or the next free one). |
 | `--wait SECONDS` | Seconds to wait for the models to be ready (default 1800). |
 | `--with-optional` | Also serve the recipe's optional groups (GR00T N1.7 on chip 3, which stalls while loading on a QuietBox 2 today), not waited for. |
+| `--yes`, `-y` | Serve the stack's unverified bundles without asking. |
 | `--json` | Print the result as JSON on stdout. |
 
 ### `tt robotics demo down`

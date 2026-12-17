@@ -369,7 +369,7 @@ package's `tt_kernel_manifest.json`. Any other `tt serve` or tt-model flag after
 | `--device-id N` | The chip(s) to serve it on: 3, or 0,1 for a two-chip bundle (default: the first free ones). |
 | `--port N` | Host port for its API (default: the first free one from 20000). |
 | `--profile NAME` | A bundle profile other than its default. |
-| `--yes`, `-y` | Serve an unverified bundle without asking (tt asks otherwise). |
+| `--yes`, `-y` | Serve an unverified bundle without asking (tt asks otherwise); with `--stack`, the stack's unverified bundles. |
 | `--dry-run` | Show tt's plan and the command, run nothing. |
 | `--detach` | Return once the container is up, without following the boot. |
 | `--offline` | Use only what is cached here; never download. |

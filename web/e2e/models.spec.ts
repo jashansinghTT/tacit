@@ -399,6 +399,26 @@ test('a box where nothing runs says how to serve the first model', async ({ page
   await expect(page.getByTestId('stack-reference')).toHaveAttribute('data-state', 'down')
 })
 
+test('a stack with an unverified bundle to start asks for it once before Serve, as tt asks for one model', async ({ page }) => {
+  // Nate #11: the reference stack served the unverified speech co-host without a word
+  test.skip(REAL, 'mock data')
+  test.setTimeout(90_000)
+  await page.addInitScript(() => localStorage.setItem('tt-robotics.mock.robotics', 'empty'))
+  await page.goto('/')
+  await page.getByTestId('stack-serve-reference').click()
+  const dialog = page.getByTestId('serve-dialog')
+  await expect(dialog).toContainText('Tenstorrent has not verified this bundle of the stack: speech (jashansinghTT/cohost-speech-blackhole)')
+  await expect(page.getByTestId('serve-start')).toBeDisabled()
+  await page.getByTestId('serve-confirm').click()
+  await expect(page.getByTestId('serve-start')).toBeEnabled()
+  await page.getByTestId('serve-start').click()
+  await expect(page.getByTestId('serve-ready')).toBeVisible({ timeout: 60_000 })
+  // a stack whose bundles are verified or built here asks nothing
+  await page.getByTestId('serve-close').click()
+  await page.getByTestId('stack-serve-policy-perception').click()
+  await expect(page.getByTestId('serve-confirm')).toHaveCount(0)
+})
+
 test("a backend without round 2's reads: no preflight line, Serve enabled, no panel, no console error", async ({ page }) => {
   test.skip(REAL, 'mock data')
   test.setTimeout(60_000)

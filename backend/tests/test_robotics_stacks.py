@@ -24,6 +24,7 @@ from tt_robotics.robotics import running, stacks
 
 runner = CliRunner()
 XVLA = "changh95/xvla-base-p150"
+CATALOG = Path(__file__).parent / "fixtures" / "tt-model-list-p300x2.json"
 REAL_CHIP_HOLDERS = stacks._chip_holders          # the fixture fakes it; the telemetry test runs the real one
 
 
@@ -70,11 +71,16 @@ if failed:
     print(f"error: {{dep['deployment']}}: {{', '.join(failed)}} did not come up and were stopped; kept the rest (--keep-going)"); sys.exit(1)
 """)
     tt = tmp_path / "tt"
-    tt.write_text(common + """
+    tt.write_text(common + f"""
 if a[:2] == ["model", "ps"]:
-    print(json.dumps({"served": [{"name": c["repo"], "container": c["name"], "port": c["port"], "status": "running",
-                                  "backend": "model-manager", "uptime_s": 60} for c in cs]}))
+    print(json.dumps({{"served": [{{"name": c["repo"], "container": c["name"], "port": c["port"], "status": "running",
+                                  "backend": "model-manager", "uptime_s": 60}} for c in cs]}}))
+if a[:2] == ["model", "list"]:   # this box's recorded catalog: X-VLA and gpt-oss verified, the speech co-host not
+    print(open({str(CATALOG)!r}).read())
 """)
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
+    for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
+        f.unlink()
     for f in (tm, tt):
         f.chmod(0o755)
     monkeypatch.setenv("TT_ROBOTICS_TT_MODEL", str(tm))
@@ -270,7 +276,7 @@ def test_a_dry_run_on_a_held_chip_is_refused_like_the_real_run(box):
     assert out["dry_run"] is True and out["error"]["consequence"] == "Nothing was started (dry run)."
 
 
-@pytest.mark.parametrize("flag", [["--port", "9000"], ["--device-id", "1"], ["--profile", "p150"], ["--yes"], ["--detach"],
+@pytest.mark.parametrize("flag", [["--port", "9000"], ["--device-id", "1"], ["--profile", "p150"], ["--detach"],
                                   ["--offline"]])
 def test_a_one_model_flag_with_stack_is_refused_not_ignored(box, flag):
     res = _invoke("serve", "--stack", "policy-perception", *flag)
@@ -418,7 +424,7 @@ def test_api_dry_run_runs_the_plan_only_command_and_it_starts_nothing(box, monke
     res = _invoke(*ran[0][2:])                       # what the job runs, in-process
     assert res.exit_code == 0 and json.loads(res.stdout)["dry_run"] is True
     assert box.deploys and all("--print" in d for d in box.deploys) and box.containers == []
-    for field in ({"port": 9000}, {"device_id": 1}, {"profile": "p150"}, {"yes": True}, {"offline": True}):
+    for field in ({"port": 9000}, {"device_id": 1}, {"profile": "p150"}, {"offline": True}):
         r = c.post("/api/robotics/serve", json={"stack": "policy-perception", **field})
         assert r.status_code == 400 and "cannot be used with a stack" in r.json()["error"]["message"]
     assert len(ran) == 1
@@ -522,7 +528,7 @@ def test_the_vision_manifest_is_found_in_another_home_and_the_card_says_where_it
     other.parent.mkdir(parents=True, exist_ok=True)
     other.write_text(json.dumps({"name": "cohost-vision"}))
     assert stacks.local_manifest(stacks.LOCAL_VISION) == other
-    assert _invoke("serve", "--stack", "reference").exit_code == 0
+    assert _invoke("serve", "--stack", "reference", "--yes").exit_code == 0      # --yes: its speech co-host is unverified
     assert _rendered(box.deploys[-1][3])[0]["model"] == str(other)
 
 
@@ -555,7 +561,7 @@ def test_a_restore_from_another_home_takes_the_latest_build_and_says_so(box, tmp
     assert stacks.local_manifest(stacks.LOCAL_VISION) == old                 # nothing noted: the other homes
     stacks.note_vision_build(new, "tt-model/cohost-vision:new")
     assert stacks.vision_manifests() == [new, old] and stacks.local_manifest(stacks.LOCAL_VISION) == new
-    res = _invoke("serve", "--stack", "reference")
+    res = _invoke("serve", "--stack", "reference", "--yes")
     assert res.exit_code == 0, res.stderr
     assert f"vision: this home has no co-host build; using {new} (image tt-model/cohost-vision:new)" in res.stderr
     assert _rendered(box.deploys[-1][3])[0]["model"] == str(new)
@@ -586,3 +592,126 @@ def test_a_restore_serves_the_build_of_the_image_that_ran_from_any_home_or_refus
     assert set(noted["builds"]) == {"tt-model/cohost-vision:ran", "tt-model/cohost-vision:old"}
     assert noted["manifest"] == str(demo)                                     # what it served is the latest now
     assert noted["home"] == str(tmp_path / "demo-home")                     # the home that built it, not the caller's
+
+
+# ----------------------------------------------------------------------------- unverified bundles (Nate #11)
+SPEECH = "jashansinghTT/cohost-speech-blackhole"        # unverified in this box's catalog
+
+
+def _asks(monkeypatch, can: bool = True):
+    """A terminal to ask in (CliRunner's stdin is not one)."""
+    from tt_robotics.cli import run
+    monkeypatch.setattr(run, "_can_ask", lambda: can)
+
+
+def test_a_stack_with_an_unverified_bundle_is_refused_without_a_terminal_and_names_yes(box):
+    """Nate #11: `serve --stack reference` (and `demo up`) served the unverified speech co-host without a word, where a
+    single `serve` of it warns and asks. Without a terminal there is no way to ask: refused, as tt refuses, exit 2."""
+    res = _invoke("serve", "--stack", "reference")
+    said = " ".join(res.stderr.split())
+    assert res.exit_code == 2 and box.deploys == [] and box.containers == []
+    assert f"◉ speech chip 1 to start: {SPEECH} (unverified)" in said
+    assert f"Refusing to serve an unverified bundle without confirmation: speech ({SPEECH})" in said
+    assert "Serve it anyway: tt-robotics serve --stack reference --yes" in said and "Nothing was started." in said
+    out = json.loads(_invoke("serve", "--stack", "reference", "--json").stdout)
+    assert out["ok"] is False and out["unverified"] == ["speech"] and "--json is in effect" in out["error"]["detail"]
+    assert box.deploys == []
+
+
+def test_yes_serves_it_and_says_which_were_not_verified(box):
+    res = _invoke("serve", "--stack", "reference", "--yes")
+    assert res.exit_code == 0, res.stderr
+    assert f"Not verified by Tenstorrent, served as asked (--yes): speech ({SPEECH})" in " ".join(res.stderr.split())
+    assert [i["name"] for i in _rendered(box.deploys[0][3])] == ["vision", "speech", "llm"]
+
+
+def test_in_a_terminal_it_asks_once_for_all_of_them(box, monkeypatch):
+    _asks(monkeypatch)
+    res = runner.invoke(app, ["serve", "--stack", "reference"], input="n\n", env={"COLUMNS": "200"})
+    assert res.exit_code == 0 and box.deploys == [] and "Nothing was served." in res.stderr
+    assert "Serve this unverified bundle? [y/N]" in res.stderr and "Untested: Tenstorrent has not run it" in res.stderr
+    res = runner.invoke(app, ["serve", "--stack", "reference"], input="y\n", env={"COLUMNS": "200"})
+    assert res.exit_code == 0, res.stderr
+    assert len(box.deploys) == 1 and res.stderr.count("Serve this unverified bundle?") == 1
+
+
+def test_only_what_would_start_is_asked_about(box, monkeypatch):
+    """The speech co-host that already runs is reused, not served: nothing to ask. A verified stack asks nothing."""
+    box.run("tt-model-cohost-speech-blackhole-p150.speech", [1], SPEECH, 21010, "cohost-speech-blackhole", "speech")
+    res = _invoke("serve", "--stack", "reference")
+    assert res.exit_code == 0, res.stderr
+    assert "unverified" not in res.stderr and [i["name"] for i in _rendered(box.deploys[0][3])] == ["vision", "llm"]
+    assert _invoke("serve", "--stack", "policy-perception").exit_code == 0     # vision is a local build, X-VLA verified
+
+
+def test_the_dry_run_marks_them_and_asks_nothing(box, monkeypatch):
+    _asks(monkeypatch)
+    res = _invoke("serve", "--stack", "reference", "--dry-run")
+    assert res.exit_code == 0 and "(unverified)" in res.stderr and "[y/N]" not in res.stderr
+    assert "Not verified by Tenstorrent: speech. The real run asks first (--yes skips it)." in res.stderr
+    assert json.loads(_invoke("serve", "--stack", "reference", "--dry-run", "--json").stdout)["unverified"] == ["speech"]
+
+
+def test_when_tt_s_catalog_cannot_be_read_every_bundle_counts_as_unverified(box, monkeypatch):
+    """tt fails closed the same way: an unreadable catalog verifies nothing."""
+    from tt_robotics.robotics import catalog
+    monkeypatch.setattr(catalog, "verified_ids", lambda: None)
+    out = json.loads(_invoke("serve", "--stack", "policy-perception", "--json").stdout)
+    assert out["ok"] is False and out["unverified"] == ["policy"] and box.deploys == []
+
+
+def test_the_api_asks_for_a_stack_s_unverified_bundles_like_for_a_model(box, monkeypatch):
+    a = FastAPI()
+    a.include_router(robotics_api.router)
+    c = TestClient(a)
+    ran = []
+
+    class Job:
+        def __init__(self, argv):
+            self.cli = " ".join(x for x in argv if x != "--json")
+
+        def to_dict(self):
+            return {"id": "job_1", "cli": self.cli}
+    monkeypatch.setattr(jobs, "run_command", lambda argv, kind: ran.append(argv) or Job(argv))
+    r = c.post("/api/robotics/serve", json={"stack": "reference"})
+    assert r.status_code == 409 and ran == []
+    e = r.json()["error"]
+    assert e["code"] == "confirm_required" and e["detail"]["members"] == [{"name": "speech", "model": SPEECH}]
+    assert e["detail"]["next_step"] == "tt robotics serve --stack reference --yes" and len(e["detail"]["risks"]) == 2
+    r = c.post("/api/robotics/serve", json={"stack": "reference", "yes": True})
+    assert r.status_code == 200 and ran == [["tt", "robotics", "serve", "--stack", "reference", "--yes", "--json"]]
+    assert c.post("/api/robotics/serve", json={"stack": "reference", "dry_run": True}).status_code == 200   # plans only
+    listed = {s["name"]: s["unverified"] for s in c.get("/api/robotics/stacks").json()["stacks"]}
+    assert listed == {"reference": [{"name": "speech", "model": SPEECH}], "policy-perception": []}
+
+
+def test_demo_up_asks_before_anything_is_pulled_built_or_served(box, monkeypatch):
+    """Nate #11's first case: `tt robotics demo up` served the unverified speech co-host without asking."""
+    from tt_robotics import stack as lifecycle
+    called = []
+    monkeypatch.setattr(lifecycle, "up", lambda recipe, ui, **kw: called.append(kw) or {"url": "http://127.0.0.1:8710"})
+    res = _invoke("demo", "up")
+    said = " ".join(res.stderr.split())
+    assert res.exit_code == 2 and called == [] and box.deploys == []
+    assert f"Refusing to serve an unverified bundle without confirmation: speech ({SPEECH})" in said
+    assert "Serve it anyway: tt-robotics demo up --yes" in said
+    assert "tt-robotics demo up --with-optional --yes" in " ".join(_invoke("demo", "up", "--with-optional").stderr.split())
+    _asks(monkeypatch)
+    res = runner.invoke(app, ["demo", "up"], input="n\n", env={"COLUMNS": "200"})
+    assert res.exit_code == 0 and called == [] and "Nothing was served." in res.stderr
+    assert _invoke("demo", "up", "--yes").exit_code == 0 and len(called) == 1
+    box.run("tt-model-cohost-speech-blackhole-p150.speech", [1], SPEECH, 21010, "cohost-speech-blackhole", "speech")
+    assert _invoke("demo", "up").exit_code == 0 and len(called) == 2           # it runs already: reused, nothing to ask
+
+
+def test_a_held_chip_is_refused_before_any_question_and_nothing_is_looked_up_for_nothing(box, monkeypatch):
+    """A bring-up a held chip refuses would ask for nothing: the refusal comes first. And with nothing to start,
+    tt's catalog is not read at all."""
+    from tt_robotics.robotics import catalog
+    box.run("tt-model-other-p150", [2], "someone/other-p150", 21099, "other-p150")       # holds the llm's chip
+    _asks(monkeypatch)
+    res = runner.invoke(app, ["serve", "--stack", "reference"], input="y\n", env={"COLUMNS": "200"})
+    assert res.exit_code == 1 and "[y/N]" not in res.stderr and "llm: chip 2 is held by tt-model-other-p150" in res.stderr
+    monkeypatch.setattr(catalog, "verified_ids", lambda: pytest.fail("tt's catalog was read"))
+    assert stacks.unverified(stacks.load("reference"), []) == []
+    assert stacks.unverified(stacks.load("reference"), ["vision"]) == []                  # a local build only

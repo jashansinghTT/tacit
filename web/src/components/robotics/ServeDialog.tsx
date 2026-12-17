@@ -76,14 +76,16 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
     setMissing(false)
   }, [key])
 
-  const unverified = target?.kind === 'model' && !target.row.verified
+  // a stack asks once for the unverified bundles it would start (not the ones it reuses), as tt asks for one model
+  const stackUnverified = target?.kind === 'stack' ? (target.stack.unverified ?? []).filter((u) => target.stack.instances.find((i) => i.name === u.name)?.state !== 'running') : []
+  const unverified = target?.kind === 'model' ? !target.row.verified : stackUnverified.length > 0
   const start = async () => {
     if (!target) return
     setError(null)
     setMissing(false)
     setFinished(null)
     try {
-      const job = await serve.mutateAsync(target.kind === 'model' ? { model: target.row.id, yes: unverified ? confirmed : undefined } : { stack: target.stack.name })
+      const job = await serve.mutateAsync(target.kind === 'model' ? { model: target.row.id, yes: unverified ? confirmed : undefined } : { stack: target.stack.name, yes: unverified ? confirmed : undefined })
       setJobId(job.id)
       refresh()
     } catch (e) {
@@ -137,16 +139,34 @@ export function ServeDialog({ target, onClose }: { target: ServeTarget | null; o
             {unverified && (
               <div className="flex flex-col gap-vesper-3">
                 <Admonition variant="warning" subtle size="sm">
-                  Tenstorrent has not verified this community bundle. In a terminal tt asks before it serves one; confirm here to answer for it.
+                  {target.kind === 'model' ? (
+                    'Tenstorrent has not verified this community bundle. In a terminal tt asks before it serves one; confirm here to answer for it.'
+                  ) : (
+                    <>
+                      Tenstorrent has not verified {stackUnverified.length === 1 ? 'this bundle' : 'these bundles'} of the stack:{' '}
+                      {stackUnverified.map((u, i) => (
+                        <span key={u.name}>
+                          {i > 0 ? ', ' : ''}
+                          {u.name} (<span className="font-vesper-mono">{u.model}</span>)
+                        </span>
+                      ))}
+                      . In a terminal serve asks before it starts {stackUnverified.length === 1 ? 'it' : 'them'}; confirm here to answer for it.
+                    </>
+                  )}
                 </Admonition>
-                <Checkbox checked={confirmed} onChange={(e) => setConfirmed(e.currentTarget.checked)} text="Serve this unverified bundle" data-testid="serve-confirm" />
+                <Checkbox
+                  checked={confirmed}
+                  onChange={(e) => setConfirmed(e.currentTarget.checked)}
+                  text={target.kind === 'model' || stackUnverified.length === 1 ? 'Serve this unverified bundle' : 'Serve these unverified bundles'}
+                  data-testid="serve-confirm"
+                />
               </div>
             )}
             <CommandBlock
               command={target.kind === 'model' ? target.row.command : target.stack.commands.serve}
               label="Serve command"
               testId="serve-command"
-              note={unverified ? 'The same in a terminal on the box; there tt asks you to confirm (or add --yes).' : 'The same in a terminal on the box.'}
+              note={unverified ? `The same in a terminal on the box; there ${target.kind === 'model' ? 'tt' : 'serve'} asks you to confirm (or add --yes).` : 'The same in a terminal on the box.'}
             />
           </>
         )}
