@@ -164,7 +164,11 @@ def register(app: typer.Typer) -> None:
                 return True
             if json_out or not _can_ask():
                 raise stack.no_terminal(plan, again)
-            return typer.confirm(plan.question([n.group for n in plan.needs]), default=False, err=True)
+            try:
+                return typer.confirm(plan.question([n.group for n in plan.needs]), default=False, err=True)
+            except typer.Abort:     # Ctrl-C (or Ctrl-D) at the question: a Ctrl-C like any other, not a red "Aborted."
+                typer.echo("", err=True)
+                raise KeyboardInterrupt from None
 
         try:
             out = stack.up(_recipe(recipe), ui, port=port, wait=wait, with_optional=with_optional, confirm=confirm)

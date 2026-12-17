@@ -488,6 +488,14 @@ def test_cli_ctrl_c_exits_130(monkeypatch):
     assert res.exit_code == 130 and "Stopped. Nothing this run started is left running" in res.stderr
 
 
+def test_cli_ctrl_c_at_the_question_exits_130_and_starts_nothing(monkeypatch):
+    box = FakeBox().fresh(free_gb=400)
+    res = _cli(monkeypatch, box, [], can_ask=True, answer="")       # end of input: what click turns Ctrl-C into too
+    assert res.exit_code == 130, res.stderr
+    assert "Aborted" not in res.stderr and "Stopped. Nothing was pulled, built or served." in res.stderr
+    assert box.runs == []
+
+
 def test_every_tt_robotics_command_a_demo_up_card_names_exists():
     """Every hint works as typed: each `tt-robotics …` line above parses with this CLI's own commands and options."""
     import typer.main
