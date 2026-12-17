@@ -75,7 +75,7 @@ print(f"stopped {{sys.argv[sys.argv.index('--name') + 1]}}" if "--name" in sys.a
 import json, sys
 open({str(log)!r}, "a").write(json.dumps(["docker", *sys.argv[1:]]) + "\\n")
 a = sys.argv[1:]
-n = int(a[a.index("--tail") + 1])
+n = int(a[a.index("--tail") + 1]) if "--tail" in a else 3
 print("\\n".join(f"{{a[-1]}} line {{i}}" for i in range(1, n + 1)))
 """)
     docker.chmod(0o755)
@@ -589,6 +589,18 @@ def test_logs_of_a_model_is_tt_model_logs_for_its_container_and_a_tail_is_docker
                    "command": "docker logs --tail 1 tt-model-cohost-vision-p150"}
     assert "this is the co-host's log" in _invoke("logs", "hamer").stderr
     assert _invoke("logs", "llm", "--follow", "--json").exit_code == 2
+
+
+def test_logs_of_a_serve_name_instance_are_its_own_container_s(box, monkeypatch, capfd):
+    """`tt model logs BUNDLE` takes no --name and shows the unnamed instance's log: an instance's is docker's."""
+    _xvla_twice(box, monkeypatch)
+    res = _invoke("logs", "rf-e2e-other")
+    assert res.exit_code == 0 and "Running: docker logs tt-model-xvla-base-p150-default.rf-e2e-other" in res.stderr
+    assert box.calls[-1] == ["docker", "logs", "tt-model-xvla-base-p150-default.rf-e2e-other"]
+    assert capfd.readouterr().out.splitlines()[0] == "tt-model-xvla-base-p150-default.rf-e2e-other line 1"
+    assert _invoke("logs", "rf-e2e-other", "--follow").exit_code == 0
+    assert box.calls[-1] == ["docker", "logs", "--follow", "tt-model-xvla-base-p150-default.rf-e2e-other"]
+    assert _invoke("logs", "xvla-base-p150").exit_code == 0 and box.calls[-1] == ["model", "logs", XVLA]
 
 
 # ----------------------------------------------------------------------------------------------- API

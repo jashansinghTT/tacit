@@ -70,7 +70,9 @@ INFO:     172.17.0.1:60206 - "GET /health HTTP/1.1" 200 OK
 ```
 
 Without `--tail` it prints the whole log through `tt model logs` (the boot first: weights, device open, warm-up);
-`--follow` keeps printing until Ctrl-C. The log goes to stdout, so `> file` keeps it. A co-host member's log is its
+`--follow` keeps printing until Ctrl-C. An instance served with `--name` is read with `docker logs` for its own
+container, since `tt model logs` takes no `--name` and would show the unnamed instance's. The log goes to stdout, so
+`> file` keeps it. A co-host member's log is its
 co-host's, every member's lines together, and `logs` says so:
 
 ```console

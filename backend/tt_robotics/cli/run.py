@@ -807,22 +807,26 @@ def register(app: typer.Typer) -> None:
             raise typer.Exit(2)
         if rows[0].group and name != rows[0].group:
             ui.note(f"{name} runs in the co-host {rows[0].group}: this is the co-host's log, every member's lines")
-        res = model_log(target, container=rows[0].container, follow=follow_, tail=tail, capture=json_out)
+        res = model_log(target, container=rows[0].container, follow=follow_, tail=tail, capture=json_out,
+                        instance=rows[0].instance)
         if json_out:
             emit_json({"name": name, "lines": res["lines"], "command": res["command"]})
             raise typer.Exit(res["code"])
         raise typer.Exit(res["code"])
 
 
-def model_log(target: str, *, container: str = "", follow: bool = False, tail: int | None = None, capture: bool = False) -> dict:
+def model_log(target: str, *, container: str = "", follow: bool = False, tail: int | None = None, capture: bool = False,
+              instance: str | None = None) -> dict:
     """A served model's log: `tt model logs TARGET [--follow]` in this terminal; with `tail` or `capture`, the last
-    lines read with `docker logs --tail N CONTAINER`, as tt says to (its bundle logs take no --tail). `{code, lines,
-    command}`."""
+    lines read with `docker logs --tail N CONTAINER`, as tt says to (its bundle logs take no --tail). A `serve --name`
+    instance's log is always docker's for its container: `tt model logs` takes no --name and shows the unnamed
+    instance's. `{code, lines, command}`."""
     from ..robotics import tools
-    if tail is None and not capture:
+    if tail is None and not capture and not instance:
         argv = [tools.tt(), "model", "logs", target] + (["--follow"] if follow else [])
     else:
-        argv = ["docker", "logs", "--tail", str(tail or 200)] + (["--follow"] if follow else []) + [container]
+        last = ["--tail", str(tail or 200)] if tail is not None or capture else []
+        argv = ["docker", "logs", *last] + (["--follow"] if follow else []) + [container]
     shown = shlex.join(["tt", *argv[1:]] if argv[0] != "docker" else argv)
     if not capture:
         Ui().note(f"Running: {shown}")
