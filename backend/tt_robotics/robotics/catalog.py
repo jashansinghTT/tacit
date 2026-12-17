@@ -269,6 +269,25 @@ def _policy_ids(by_id: dict[str, list[dict]]) -> tuple[list[str], bool]:
             if (any(r.get("pipeline_tag") == "robotics" for r in group) if tagged else i in KNOWN_POLICIES)], tagged
 
 
+def ids(model_id: str | None = None) -> set[str] | None:
+    """Every id tt's catalog lists for this box, any role (what `tt serve` finds in a catalog). Read from the copies
+    `list` keeps, at any age (the ids rarely change); when `model_id` is not among them, tt is asked once now (at most
+    ROLE_FETCH_S). None when there is no copy and tt cannot be read."""
+    out: set[str] = set()
+    for f in sorted(_cache_dir().glob("tt-model-list-*.json")):
+        try:
+            out |= set(_by_id(json.loads(f.read_text())["payload"]["models"]))
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    if model_id is not None and model_id.lower() in {i.lower() for i in out}:
+        return out
+    try:
+        out |= set(_by_id(tt_models(timeout=ROLE_FETCH_S)[0]["models"]))
+    except CatalogError:
+        return out or None
+    return out
+
+
 def roles(fetch: bool = True) -> dict[str, str]:
     """`{model id: "policy" | "perception"}`, the same whatever copy of the catalog is on disk: perception models from
     the recipe (always here); robot policies from tt's catalog, the copy `list` keeps at any age, read once now (at

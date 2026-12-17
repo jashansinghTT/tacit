@@ -143,20 +143,47 @@ def _run_streaming(argv: list[str]) -> tuple[int, str, list[str]]:
     return code, "".join(out), said
 
 
-def next_steps(ctx: typer.Context, model: str) -> list[str]:
+def next_steps(ctx: typer.Context, model: str, name: str | None = None) -> list[str]:
     """What to do with a model that serves: look at it, read its log, stop it, and for a robot policy the Integrate
-    verbs, naming only commands this install has."""
+    verbs, naming only commands this install has. `name`: the name `status` gives it, if known (else the model)."""
     from ..robotics import serving
     have = set(ctx.find_root().command.commands)
     p = prog()
+    model, bundle = name or model, model
     steps = [f"See what runs: {p} status" if "status" in have else "See what runs: tt model ps",
              f"Its log: {p} logs {model} --follow" if "status" in have else f"Its log: tt model logs {model} --follow"]
-    if serving.role_of(model) == "policy":
+    if serving.role_of(bundle) == "policy":
         steps += [line for verb, line in (("spec", f"What it takes and returns: {p} spec {model}"),
                                           ("check", f"Send it its demo request: {p} check {model}"),
                                           ("bench", f"Measure it: {p} bench {model}")) if verb in have]
     steps.append(f"Stop it: {p} stop {model}" if "stop" in have else f"Stop it: tt model stop {model}")
     return steps
+
+
+def report_already_serving(ctx: typer.Context, model: str, pf: dict, *, json_out: bool, dry_run: bool) -> int:
+    """The bundle serves already (tt-cli#176): where, how it is now, what to do with it; nothing starts and the exit
+    code is 0, as `tt serve` says of a model it already serves. The preflight said it before any chip was picked."""
+    from ..robotics import running
+    s = pf["serving"]
+    try:
+        rows = [r for r in running.running() if r.container == s["container"]]
+    except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired):
+        rows = []
+    worst = next((r for r in rows if r.health != "ready"), rows[0] if rows else None)
+    health = worst.health if worst else None
+    if json_out:
+        emit_json({"ok": True, "already_serving": True, "name": s["name"], "model": model, "chips": s["chips"],
+                   "endpoint": s["endpoint"], "container": s["container"], "ready": health == "ready", "health": health,
+                   "dry_run": dry_run, "command": None, "preflight": pf})
+        return 0
+    ui = Ui()
+    ui.row("○", f"{pf['summary']}: {s['endpoint']}" + (f" ({health})" if health else ""), "muted")
+    if worst is not None and health != "ready":
+        ui.note(f"{worst.name}: {health}, {worst.why}")
+    ui.note("Nothing was started" + (" (dry run)." if dry_run else ": it serves already."))
+    for line in next_steps(ctx, model, s["name"]):
+        ui.say(f"→ {line}")
+    return 0
 
 
 def _downloaded() -> None:
@@ -566,6 +593,8 @@ def register(app: typer.Typer) -> None:
         except ValueError as e:     # --device-id that is not chip numbers
             ui.card(Failure(str(e), consequence="Nothing was started.", code=2))
             raise typer.Exit(2) from None
+        if pf["reason"] == "already_serving":   # not a failure: it is up (tt-cli#176)
+            raise typer.Exit(report_already_serving(ctx, model, pf, json_out=json_out, dry_run=dry_run))
         if not pf["ok"]:
             f = preflight_failure(pf)
             ui.card(f)

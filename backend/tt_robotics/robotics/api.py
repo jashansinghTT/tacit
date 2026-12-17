@@ -104,8 +104,9 @@ def serve(body: ServeBody):
 @router.get("/serve/preflight")
 def serve_preflight(model: str, chips: str | None = None, port: int | None = None, profile: str | None = None):
     """What `serve MODEL` would use and whether it may start (v3 D39, D43): the chip(s) and port, picked when not given,
-    or why not (`reason` chip_taken | port_taken | no_free_chip | no_such_chip, the `holders` with their `stop`
-    commands, the `error` card). An instant read: nothing is started and no chip is opened. `serve MODEL --dry-run
+    or why not (`reason` already_serving (with `serving`: where it answers) | no_such_model | chip_taken | port_taken |
+    no_free_chip | no_such_chip, the `holders` with their `stop` commands, the `error` card). An instant read: nothing
+    is started and no chip is opened. `serve MODEL --dry-run
     --json`, POST /serve's 409 `preflight` and a serve job's result carry the same document."""
     from . import serving
     try:

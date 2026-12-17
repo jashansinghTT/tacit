@@ -93,26 +93,29 @@ on one chip in about a minute.
 
 ## 2. Serve it
 
-`tt robotics serve MODEL` looks at the chips before it starts anything. Without `--device-id` it picks the first free
-chip and port and says which; with `--device-id N` it refuses a chip another model holds, names that model and how to
-free the chip, and starts nothing. On this box every chip was busy, with X-VLA already on chip 3:
+`tt robotics serve MODEL` looks before it starts anything. A name that is neither in tt's catalog nor on the Hugging
+Face Hub is refused with the closest one tt lists (`No bundle named changh95/xvla-base-p15O … Did you mean
+changh95/xvla-base-p150?`). A model that already serves is not started twice: serve says where it answers and how it
+is, and exits 0. On this box X-VLA was already on chip 3:
 
 ```console
-$ tt robotics serve changh95/xvla-base-p150 --device-id 3
-╭─ ✗ Chip 3 is held by xvla-base-p150 ─────────────────────────────────────────╮
-│                                                                              │
-│  chip 3: xvla-base-p150 (changh95/xvla-base-p150).                           │
-│  Nothing was started.                                                        │
-│  → Free chip 3: tt robotics stop xvla-base-p150                              │
-│  → Or let serve pick a free chip: tt robotics serve changh95/xvla-base-p150  │
-│                                                                              │
-╰──────────────────────────────────────────────────────────────────────────────╯
+$ tt robotics serve changh95/xvla-base-p150
+ ○ xvla-base-p150 is already serving on chip 3: http://127.0.0.1:20000 (ready)
+   Nothing was started: it serves already.
+→ See what runs: tt robotics status
+→ Its log: tt robotics logs xvla-base-p150 --follow
+→ What it takes and returns: tt robotics spec xvla-base-p150
+→ Send it its demo request: tt robotics check xvla-base-p150
+→ Measure it: tt robotics bench xvla-base-p150
+→ Stop it: tt robotics stop xvla-base-p150
 $ echo $?
-1
+0
 ```
 
-Without `--device-id` and with no chip free, it lists every chip's model with the command that frees it, and starts
-nothing either. If the policy you want is already in `tt robotics status`, it is served: go on to step 3. Otherwise
+Then the chips: without `--device-id` it picks the first free chip and port and says which; with `--device-id N` it
+refuses a chip another model holds, names that model and how to free the chip, and starts nothing. Without
+`--device-id` and with no chip free, it lists every chip's model with the command that frees it, and starts nothing
+either. If the policy you want is already in `tt robotics status`, it is served: go on to step 3. Otherwise
 free a chip you are allowed to use with `tt robotics stop NAME` ([run.md](run.md#stopping-a-model)). Here X-VLA was
 stopped and served again, and serve picked the chip that had just been freed:
 
