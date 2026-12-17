@@ -44,6 +44,51 @@ seconds, the language model last. `demo up`:
    a group cannot come up only what this run started is stopped;
 4. starts the app and prints its address (port 8710, or the next free one: here 8711).
 
+### On a box that does not have the stack yet
+
+The first `demo up` on a box downloads about 98 GB (the images and the Hugging Face weights), and the models write
+about 61 GB more on their first start, when they convert their weights for the chip into tt-model's cache. So before it
+pulls, builds or serves anything, `demo up` says what each group still needs, refuses when a disk cannot hold it (with
+both numbers), and asks. On the reference stack that comes after the question about the unverified speech co-host
+(step 2 above):
+
+```console
+$ tt robotics demo up
+! Not verified by Tenstorrent: speech (jashansinghTT/cohost-speech-blackhole)
+   Untested: Tenstorrent has not run it on hardware, so it may not work.
+   Unreviewed: Tenstorrent has not checked its code for security issues.
+Serve this unverified bundle? [y/N]: y
+ ✓ recipe default · 4 groups  vision absent, speech absent, llm absent, gr00t absent
+ ○ gr00t   chip 3  not served (optional; tt robotics demo up --with-optional serves it)
+ ✓ tt-model with the co-host runtime and deploy  ~/.local/share/tenstorrent/bin/tt-model
+This run downloads about 98 GB, and its models write about 61 GB more on their first start:
+   vision  4 member images: 32 GB to download, 2.4 GB written on its first start
+   speech  jashansinghTT/cohost-speech-blackhole: 47 GB to download, 28 GB written on its first start
+   llm     jashansinghTT/gpt-oss-20b-blackhole-fast: 20 GB to download, 30 GB written on its first start
+   / has 400 GB free and this needs about 159 GB there (images, weights, converted weights)
+Download about 98 GB and serve vision, speech, llm? [y/N]:
+```
+
+Yes builds the vision co-host (pulling its member images), pulls the speech and language bundles with their weights
+(`tt model pull`, one line each with its size), then serves the stack. No starts nothing and prints the commands that
+download each part by hand (`tt robotics demo vision build`, `tt model pull …`). `--yes` skips both questions; without
+a terminal (or with `--json`) there is no one to ask, so `demo up` stops at once with exit 2, naming `--yes` and those
+commands. Only what is missing is counted: a bundle already pulled, weights already in the Hugging Face cache, or a
+model that has already converted its weights cost nothing again; when nothing is missing, nothing is said or asked. The
+sizes are the recipe's, measured on a QuietBox 2 (`[groups.disk]` in its recipe).
+
+When a group does not come up, the card quotes the first error tt-model wrote to `~/.tt-robotics/logs/serve.log`, and
+its hints are ones that work as typed: the `tt model pull` line for a bundle tt-model says is not pulled, the log to
+read, and `tt model logs` only for a model whose container still runs.
+
+Ctrl-C once the models are being served stops what this run started, whatever step `demo up` is in (the models
+starting, the setup downloads after them, the app starting): each group it served, ready or not (`tt-model deploy
+down`), and its app. The last line says "Stopped. Nothing this run started is left running". A second Ctrl-C leaves
+the rest running and the last line names them with `tt robotics demo down`, which stops them later, because `demo up`
+records each group before it starts it. Groups that were running before `demo up` are never stopped. Ctrl-C while it
+downloads starts nothing; what was downloaded stays, and the next `demo up` goes on from there. Ctrl-C at either question
+starts nothing either. Each of these exits 130.
+
 GR00T N1.7 on chip 3 is optional and only served with `--with-optional`. On a QuietBox 2 it stalls while loading
 (December 2026), and here chip 3 served X-VLA, so `demo up` left it out and said why.
 
@@ -221,7 +266,7 @@ Serve the reference stack (stacks/reference.yaml; reusing what runs) and start t
 | `--port N` | Pin the app's port (default: 8710, or the next free one). |
 | `--wait SECONDS` | Seconds to wait for the models to be ready (default 1800). |
 | `--with-optional` | Also serve the recipe's optional groups (GR00T N1.7 on chip 3, which stalls while loading on a QuietBox 2 today), not waited for. |
-| `--yes`, `-y` | Serve the stack's unverified bundles without asking. |
+| `--yes`, `-y` | Serve without asking first: the stack's unverified bundles, and what it downloads (the sizes are still printed, and a disk too small still refuses). |
 | `--json` | Print the result as JSON on stdout. |
 
 ### `tt robotics demo down`
