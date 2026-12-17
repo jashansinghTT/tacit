@@ -120,6 +120,8 @@ def register(app: typer.Typer) -> None:
                 if json_out:
                     emit_json(r)
                 return
+            if env:
+                sim.require_bridge(env)               # nothing listens there: say so before installing anything
             extra = train.task(sim.resolve_checkpoint(checkpoint, task)[1]).needs if checkpoint else ()
             tool.ensure({"base", "sim", *extra}, ui)  # the first time: one line per install step, before the spinner
             if env:
