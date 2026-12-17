@@ -798,7 +798,9 @@ for i in yaml.safe_load(open(a[2]))["instances"]:
 
         def allow(self):
             refuse.unlink(missing_ok=True)
-    return S()
+    yield S()
+    from tt_robotics import config
+    (config.RUN_DIR / "served.json").unlink(missing_ok=True)     # what a restore recorded as served by TT-Robotics
 
 
 def _take(tmp_path, *more, chips_="1,2"):
@@ -832,6 +834,8 @@ def test_take_chips_stops_the_models_trains_then_serves_exactly_them_again(home,
     taken = json.loads((train.runs_dir() / "take-chips" / f"{rec['id']}.json").read_text())
     assert taken["state"] == "restored" and taken["models"][0]["stack"].endswith("reference.yaml")
     assert chips.holders()[1].name == SPEECH["container"]                # the claim ended, the model holds its chip again
+    from tt_robotics.robotics import serving                              # X-VLA came back by TT-Robotics' own tt serve
+    assert XVLA["container"] in {c for c, _ in serving.served_here()}
 
 
 def test_take_chips_needs_the_chips_named_and_only_takes_what_tt_serves(home, tmp_path, fake_box, served):
@@ -841,6 +845,27 @@ def test_take_chips_needs_the_chips_named_and_only_takes_what_tt_serves(home, tm
     assert r.exit_code == 1 and "--chips 2 --take-chips" in r.stderr
     r = _take(tmp_path, chips_="0,1")                                    # chip 0: a model container tt does not list
     assert r.exit_code == 1 and "tt-model-gr00t-n1.6-3b-p150-default holds a chip this run needs" in r.stderr
+    assert not [c for c in served.calls() if c[:2] == ["model", "stop"]] and not (tmp_path / "run" / "run.json").exists()
+
+
+def test_take_chips_never_takes_another_person_s_model(home, tmp_path, fake_box, served, monkeypatch):
+    """Nate's QB2 test, finding 19: --take-chips stopped whatever served on the named chips. A model whose container
+    runs as another user is refused by name before anything stops."""
+    import pwd
+
+    from tt_robotics import board
+    other = next((u for u in pwd.getpwall() if u.pw_uid not in (0, os.getuid())), None)
+    if other is None:
+        pytest.skip("this machine has no other user")
+    real = board.Box
+
+    class Theirs(real):
+        def containers(self):
+            return [board.Container(**{**c.__dict__, "user": f"{other.pw_uid}:{other.pw_uid}"}) for c in real().containers()]
+
+    monkeypatch.setattr(board, "Box", Theirs)
+    r = _take(tmp_path)
+    assert r.exit_code == 1 and f"is {other.pw_name}'s" in r.stderr and f"Ask {other.pw_name} to free chip" in r.stderr
     assert not [c for c in served.calls() if c[:2] == ["model", "stop"]] and not (tmp_path / "run" / "run.json").exists()
 
 

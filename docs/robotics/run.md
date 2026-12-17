@@ -49,7 +49,7 @@ $ tt robotics status --json
 {"models": [{"name": "xvla-base-p150", "model": "changh95/xvla-base-p150", "role": "policy", "group": null,
              "chips": [3], "endpoint": "http://127.0.0.1:20000", "health": "ready", "why": "answers",
              "uptime_s": 995, "container": "tt-model-xvla-base-p150-default", "stack": null, "started_by": "tt",
-             "bundle": "changh95/xvla-base-p150",
+             "owner": "maria", "bundle": "changh95/xvla-base-p150",
              "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}, …],
  "app": {"running": false, "url": null, "version": null, "command": "tt robotics ui"},
  "free_chips": [], "held": [], "command": "tt robotics status"}
@@ -114,6 +114,21 @@ llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   ht
    Reference app: not running (tt robotics ui starts it)
    Free chips: 3
 ```
+
+`stop` stops at once what this TT-Robotics home started: a `serve`, a `serve --stack`, the reference app's
+`demo up`. Anything else (a model served with `tt serve`, another user's model, a container outside tt) it stops only
+after a yes, and it says whose it is first; tt-model runs a model as the user who served it, which is how `stop` knows:
+
+```console
+$ tt robotics stop xvla-base-p150
+TT-Robotics did not start xvla-base-p150. It was started by alice, with tt serve, 2h 10m ago; it runs on chip 3.
+Stop it anyway? [y/N]: n
+Nothing was stopped.
+```
+
+Without a terminal (a script, a job) it refuses with that card and exits 1; `--yes` stops it without asking. `status
+--json` has each model's `started_by` (`tt-robotics`, `tt`, `other`) and `owner` (the login its container runs as).
+The web UI's Stop dialog says the same before you confirm.
 
 Naming a co-host stops all its members in one go:
 
@@ -180,4 +195,5 @@ Stop a served model: `tt model stop` for its container. A co-host stops with all
 | Option | What it does |
 |---|---|
 | `--stack FILE` | Stop what this stack started (a deployment file or a name from `stacks/`). |
+| `--yes`, `-y` | Stop it without asking, also when TT-Robotics did not start it. |
 | `--json` | Print the result as JSON on stdout. |

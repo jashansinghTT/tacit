@@ -129,6 +129,7 @@ def status():
 class StopBody(BaseModel):
     name: str | None = None
     stack: str | None = None
+    yes: bool = False        # stop a model this TT-Robotics home did not start (the page asked, saying whose it is)
 
 
 def _container_of(name: str):
@@ -153,7 +154,8 @@ def _container_of(name: str):
 @router.post("/stop")
 def stop(body: StopBody):
     """Start `tt robotics stop NAME --json` as a job (kind `stop`); 404 for a name nothing runs under, 400 for a
-    co-host member alone (its co-host stops with all its members)."""
+    co-host member alone (its co-host stops with all its members), 409 confirm_required for a model this TT-Robotics
+    home did not start unless `yes` (then `--yes` is passed on)."""
     from .. import commands, jobs
     if body.stack and body.name:
         return _err(400, "bad_request", "Give a name or a stack, not both.", {"next_step": commands.render_robotics("status")["command"]})
@@ -166,10 +168,17 @@ def stop(body: StopBody):
         return {"job": job.to_dict(), "command": job.cli}
     if not body.name:
         return _err(400, "bad_request", "Say what to stop.", {"next_step": commands.render_robotics("status")["command"]})
-    _, error = _container_of(body.name)
+    found, error = _container_of(body.name)
     if error is not None:
         return error
-    job = jobs.run_command(commands.render_robotics("stop", body.name, json=True)["argv"], "stop")
+    from ..cli.run import not_ours
+    refused = None if body.yes else not_ours(body.name, found[1])
+    if refused is not None:   # someone else's, or served outside TT-Robotics: the page asks first (Nate's finding 19)
+        first = found[1][0]
+        return _err(409, "confirm_required", f"{refused.cause}: {refused.detail} Stop it anyway?",
+                    {"name": first.group or first.name, "owner": first.owner, "started_by": first.started_by,
+                     "next_step": commands.render_robotics("stop", body.name, yes=True)["command"]})
+    job = jobs.run_command(commands.render_robotics("stop", body.name, yes=body.yes, json=True)["argv"], "stop")
     return {"job": job.to_dict(), "command": job.cli}
 
 

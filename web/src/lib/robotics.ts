@@ -50,6 +50,8 @@ export interface RunningModel {
   /** The deployment (stack file) that started it, if any. */
   stack: string | null
   started_by: 'tt-robotics' | 'tt' | 'other' | (string & {})
+  /** The login its container runs as (whoever served it); null when the container does not say. */
+  owner?: string | null
   /** tt's bundle id for its container, the same for every member of a co-host ("" when unknown; absent before core
    * slice 4): how the catalog knows a bundle runs */
   bundle?: string
@@ -360,7 +362,7 @@ export const robotics = {
   status: () => request<StatusResponse>('/api/robotics/status'),
   stacks: () => request<{ stacks: StackInfo[] }>('/api/robotics/stacks'),
   serve: (body: ServeBody) => request<{ job: JobV2 }>('/api/robotics/serve', { method: 'POST', body }),
-  stop: (body: { name?: string; stack?: string }) => request<{ job: JobV2 }>('/api/robotics/stop', { method: 'POST', body }),
+  stop: (body: { name?: string; stack?: string; yes?: boolean }) => request<{ job: JobV2 }>('/api/robotics/stop', { method: 'POST', body }),
   preflight: (model: string) => request<Preflight>(`/api/robotics/serve/preflight${qs({ model })}`),
   first: () => request<FirstScreen>('/api/robotics/first'),
   logs: (name: string, tail = 200) => request<LogsResponse>(`/api/robotics/logs/${encodeURIComponent(name)}${qs({ tail })}`),
@@ -505,7 +507,7 @@ export function useServe() {
 }
 
 export function useStop() {
-  return useMutation({ mutationFn: (body: { name?: string; stack?: string }) => robotics.stop(body).then((r) => r.job) })
+  return useMutation({ mutationFn: (body: { name?: string; stack?: string; yes?: boolean }) => robotics.stop(body).then((r) => r.job) })
 }
 
 // ---------------------------------------------------------------------------------------------- display

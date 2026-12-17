@@ -54,8 +54,9 @@ export function StopDialog({ target, onClose }: { target: StopTarget | null; onC
     if (!target) return
     setError(null)
     try {
-      // a co-host member stops with its co-host, by the co-host's name (the API refuses a member alone)
-      const job = await stop.mutateAsync(target.kind === 'model' ? { name: target.model.group ?? target.model.name } : { stack: target.stack.name })
+      // a co-host member stops with its co-host, by the co-host's name (the API refuses a member alone); this dialog
+      // is the question the API asks before stopping a model TT-Robotics did not start, so the answer goes with it
+      const job = await stop.mutateAsync(target.kind === 'model' ? { name: target.model.group ?? target.model.name, yes: true } : { stack: target.stack.name })
       setJobId(job.id)
     } catch (e) {
       setError(message(e))
@@ -99,8 +100,9 @@ export function StopDialog({ target, onClose }: { target: StopTarget | null; onC
               </Typography>
             )}
             {STARTER[target.model.started_by] && (
-              <Admonition variant="warning" subtle size="sm">
-                It was started by {STARTER[target.model.started_by]}, not by TT-Robotics. Make sure nobody needs it.
+              <Admonition variant="warning" subtle size="sm" data-testid="stop-not-ours">
+                It was started by {STARTER[target.model.started_by]}
+                {target.model.owner ? ` (its container runs as ${target.model.owner})` : ''}, not by TT-Robotics. Make sure nobody needs it.
               </Admonition>
             )}
           </>

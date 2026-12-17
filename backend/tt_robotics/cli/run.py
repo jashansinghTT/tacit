@@ -204,6 +204,7 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
         after = serving.running_container(model) if code == 0 and not dry_run and "--print" not in argv else None
         # tt exits 0 also when the user declines; next steps only for a model this run started
         if after is not None and (before is None or after.started_at != before.started_at):
+            serving.note_served(after, model)   # TT-Robotics started it: `stop` stops it without asking
             for line in next_steps(ctx, model):
                 ui.say(f"→ {line}")
         return code
@@ -222,6 +223,8 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
     # until the end (policy's browser serve, 21Z). Its progress goes to stderr as it comes; the result is read back.
     human = [a for a in argv if a != "--json"]
     shown = shlex.join(["tt", *human[1:]])
+    from ..robotics import serving
+    before = serving.running_container(model)
     code, out, said = _run_streaming(human)
     if code != 0:
         emit_json({"ok": False, "error": _tt_failure(out, code, human, said).to_dict()})
@@ -230,8 +233,9 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
         payload = json.loads(out) if out.strip().startswith("{") else {}
     except ValueError:
         payload = {}
-    from ..robotics import serving
     c = serving.running_container(model, payload.get("container"))
+    if c is not None and (before is None or c.started_at != before.started_at):
+        serving.note_served(c, model)
     if c is None:   # tt exits 0 when there is nothing to serve (a declined prompt): no endpoint to give
         emit_json({"ok": True, "name": model, "model": model, "chips": None, "endpoint": None, "container": None,
                    "ready": False, "command": shown, "tt": payload})
@@ -453,6 +457,47 @@ def stack_status(name: str, *, json_out: bool) -> int:
     return 0
 
 
+def not_ours(name: str, rows) -> Failure | None:
+    """The refusal for stopping a model this TT-Robotics home did not start (Nate's QB2 test, finding 19: `stop`
+    stopped whatever matched the name, anyone's), naming whose it is; None when TT-Robotics started it."""
+    from ..robotics import running
+    first = rows[0]
+    if first.started_by == "tt-robotics":
+        return None
+    what = first.group or first.name
+    since = f", {elapsed(first.uptime_s)} ago" if first.uptime_s is not None else ""
+    other = first.owner is not None and first.owner != running.me()
+    return Failure(f"TT-Robotics did not start {what}",
+                   detail=f"It was started by {running.whose(first)}{since}"
+                          + (f"; it runs on chip {','.join(map(str, first.chips))}." if first.chips else "."),
+                   consequence="Nothing was stopped.",
+                   actions=([f"Ask {first.owner} before you stop it"] if other else [])
+                   + [f"Stop it anyway: {prog()} stop {name} --yes"])
+
+
+def interactive() -> bool:
+    """A person at a terminal can answer a question."""
+    return sys.stdin.isatty() and sys.stderr.isatty()
+
+
+def confirm_stop(name: str, rows, *, json_out: bool) -> bool:
+    """True when `stop` may go on: TT-Robotics started it, or the person at the terminal says yes after reading whose
+    it is. Without a terminal (a script, the web UI's job) the refusal card, unless --yes was given."""
+    f = not_ours(name, rows)
+    if f is None:
+        return True
+    if not json_out and interactive():
+        Ui().say(f"{f.cause}. {f.detail}", "warning")
+        if typer.confirm("Stop it anyway?", default=False, err=True):
+            return True
+        Ui().say("Nothing was stopped.")
+        return False
+    Ui().card(f)
+    if json_out:
+        emit_json({"ok": False, "error": f.to_dict()})
+    return False
+
+
 def _one_container(name: str, rows) -> tuple[str, list]:
     """The container `name` means, as (tt's name for it, its rows). A co-host member alone is a usage error: it
     stops and logs with its co-host."""
@@ -624,10 +669,13 @@ def register(app: typer.Typer) -> None:
         name: str = typer.Argument(None, metavar="[NAME]",
                                    help="A name from `status` (a model, or a co-host to stop all its members), a bundle id or an endpoint."),
         stack: str = typer.Option(None, "--stack", help="Stop what this stack started (a deployment file or a name from stacks/)."),
+        yes: bool = typer.Option(False, "--yes", "-y", help="Stop it without asking, also when TT-Robotics did not start it."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """Stop a served model: `tt model stop` for its container. A co-host stops with all its members.
 
+        A model this TT-Robotics home did not start (served with tt serve, by another user, or outside tt) is
+        stopped only after a yes: stop says whose it is and asks, or without a terminal refuses unless --yes.
         --stack FILE stops what `serve --stack FILE` started (`tt-model deploy down`), and nothing that was running
         before it."""
         from .. import _legacy
@@ -660,6 +708,8 @@ def register(app: typer.Typer) -> None:
             if json_out:
                 emit_json({"ok": False, "error": f.to_dict()})
             raise typer.Exit(f.code) from None
+        if not yes and not confirm_stop(name, rows_, json_out=json_out):
+            raise typer.Exit(1)
         argv = [running.tools.tt(), "model", "stop", target] + (["--json"] if json_out else [])
         names = [r.name for r in rows_]
         if not json_out:

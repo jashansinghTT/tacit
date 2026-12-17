@@ -53,11 +53,12 @@ class RunningModel:
     why: str                     # what the health is based on
     uptime_s: int | None
     container: str
-    stack: str | None            # the stack it belongs to (the reference stack's groups: "reference")
-    started_by: str              # tt-robotics (demo up) | tt | other
+    stack: str | None            # the stack that started it (the reference stack's groups: "reference")
+    started_by: str              # tt-robotics (this home's serve, serve --stack or demo up) | tt | other
     bundle: str = ""             # the bundle its container serves, as tt lists it (a co-host's, for its members)
     target: str = ""             # what `tt model stop|logs` take for its container: tt's own name for it
     commands: dict = field(default_factory=dict)
+    owner: str | None = None     # the login its container runs as (tt-model serves as the user who asked); None: unknown
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -196,6 +197,8 @@ def running(probe: bool = True) -> list[RunningModel]:
         containers = {}
     recipe, state = _recipe(), _state()
     stack_starts = _stack_starts()
+    from . import serving
+    served_here = serving.served_here()
     role_of = catalog.roles(fetch=probe).get   # the same with or without a catalog copy on disk
     rows: list[tuple[RunningModel, str, str, int | None, bool | None, bool]] = []   # row, probe url, since, uptime, ready, owner
     statuses: dict[str, tuple[str, object]] = {}
@@ -218,10 +221,11 @@ def running(probe: bool = True) -> list[RunningModel]:
         # with an instance of the same name, or reused by `demo up`) belongs to none
         by_stack = stack_starts.get((s.get("container", ""), c.started_at if c else ""))
         app_started = bool(started.get("started_by_tt_robotics"))
+        by_serve = (s.get("container", ""), c.started_at if c else "") in served_here
         common = {"bundle": s.get("name", ""), "chips": c.chips if c else [], "uptime_s": _uptime(c, s), "container": s.get("container", ""),
                   "stack": by_stack or ((recipe.get("stack_name") or "reference") if app_started else None), "target": target,
-                  "started_by": "tt-robotics" if app_started or by_stack else
-                  ("tt" if s.get("backend") == "model-manager" else "other")}
+                  "started_by": "tt-robotics" if app_started or by_stack or by_serve else
+                  ("tt" if s.get("backend") == "model-manager" else "other"), "owner": login(c.user if c else "")}
         since = c.started_at if c else str(s.get("started_at"))
         if labels.get("tt.model.kind") == "cohost":
             ports = c.ports if c else []
@@ -277,6 +281,42 @@ def other_holders(rows: list[RunningModel]) -> dict:
         return {}
     mine = {c for r in rows for c in r.chips}
     return {c: h for c, h in sorted(held.items()) if c not in mine}
+
+
+def login(user: str) -> str | None:
+    """The login of docker's `Config.User` (`1002:1002` -> `jashan`); None when it cannot tell: no user, or `0:0`,
+    which tt-model passes under rootless docker (the daemon is the user's own) and a root serve would leave."""
+    uid = (user or "").split(":", 1)[0]
+    if not uid or uid == "0" or uid == "root":
+        return None
+    if not uid.isdigit():
+        return uid
+    import pwd
+    try:
+        return pwd.getpwuid(int(uid)).pw_name
+    except KeyError:
+        return f"uid {uid}"
+
+
+def me() -> str:
+    import getpass
+    try:
+        return getpass.getuser()
+    except (KeyError, OSError):
+        return f"uid {__import__('os').getuid()}"
+
+
+def whose(row: RunningModel) -> str:
+    """Who started a model this home's TT-Robotics did not, in words: "you (jashan), with tt serve", "alice, outside
+    tt", "someone (its container does not say who), with tt serve"."""
+    how = {"tt": "with tt serve", "other": "outside tt"}.get(row.started_by, "")
+    if row.owner is None:
+        who = "someone (its container does not say who)"
+    elif row.owner == me():
+        who = f"you ({row.owner})"
+    else:
+        who = row.owner
+    return f"{who}, {how}" if how else who
 
 
 def free_chips(rows: list[RunningModel], others: dict | None = None) -> list[int]:

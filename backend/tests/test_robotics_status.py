@@ -194,7 +194,8 @@ def test_status_json_is_stable(box):
     assert x == {"name": "xvla-base-p150", "model": XVLA, "bundle": XVLA, "role": "policy", "group": None, "chips": [3],
                  "endpoint": "http://127.0.0.1:21030", "health": "ready", "why": "answers", "uptime_s": 183,
                  "container": "tt-model-xvla-base-p150-default", "stack": None, "started_by": "tt",
-                 "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}
+                 "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"},
+                 "owner": None}
     assert out["models"][0]["commands"] == {"logs": "tt robotics logs vision", "stop": "tt robotics stop vision"}
     # ui: a co-host member names its model, and `bundle` the co-host the catalog lists (so it can say "running")
     whisper = next(m for m in out["models"] if m["name"] == "whisper")
@@ -329,9 +330,60 @@ def test_a_name_can_be_an_instance_a_co_host_a_bundle_id_an_endpoint_or_a_contai
 
 # ---------------------------------------------------------------------------------------------- stop
 def test_stop_runs_tt_model_stop_for_the_container(box):
-    res = _invoke("stop", "xvla-base-p150")
+    res = _invoke("stop", "xvla-base-p150", "--yes")
     assert res.exit_code == 0, res.stderr
     assert box.calls[-1] == ["model", "stop", XVLA] and f"Running: tt model stop {XVLA}" in res.stderr
+
+
+def _as_user(uid: int):
+    """The recorded containers, as if each ran as `uid` (tt-model's `--user uid:gid`)."""
+    return [board.Container(**{**c, "user": f"{uid}:{uid}"}) for c in json.loads((FIX / "containers.json").read_text())]
+
+
+def test_stop_asks_before_stopping_a_model_tt_robotics_did_not_start_and_says_whose(box, monkeypatch):
+    """Nate's QB2 test, finding 19: `stop NAME` stopped whatever tt-model container matched the name, anyone's.
+    X-VLA here was served with tt serve, not by TT-Robotics: without a terminal stop refuses, naming whose it is."""
+    import pwd
+    n = len(box.calls)
+    res = _invoke("stop", "xvla-base-p150", "--json")
+    err = json.loads(res.stdout)["error"]
+    assert res.exit_code == 1 and len(box.calls) == n + 1          # only `tt model ps`: nothing was stopped
+    assert err["cause"] == "TT-Robotics did not start xvla-base-p150" and err["consequence"] == "Nothing was stopped."
+    assert "with tt serve, 3m 03s ago; it runs on chip 3" in err["detail"]
+    assert [a["label"] for a in err["actions"]] == ["Stop it anyway: tt-robotics stop xvla-base-p150 --yes"]
+    other = next((u for u in pwd.getpwall() if u.pw_uid not in (0, os.getuid())), None)
+    if other is not None:                                           # another person's model: named, and ask them
+        monkeypatch.setattr(board, "Box", lambda: FakeDocker(_as_user(other.pw_uid)))
+        err = json.loads(_invoke("stop", "xvla-base-p150", "--json").stdout)["error"]
+        assert err["detail"].startswith(f"It was started by {other.pw_name}, with tt serve")
+        assert err["actions"][0]["label"] == f"Ask {other.pw_name} before you stop it"
+    monkeypatch.setattr(board, "Box", lambda: FakeDocker(_as_user(os.getuid())))
+    err = json.loads(_invoke("stop", "xvla-base-p150", "--json").stdout)["error"]
+    assert f"It was started by you ({pwd.getpwuid(os.getuid()).pw_name}), with tt serve" in err["detail"]
+
+
+def test_stop_asks_at_a_terminal_and_stops_on_yes(box, monkeypatch):
+    from tt_robotics.cli import run
+    monkeypatch.setattr(run, "interactive", lambda: True)
+    res = runner.invoke(app, ["stop", "xvla-base-p150"], input="n\n", env={"COLUMNS": "200"})
+    assert res.exit_code == 1 and "Stop it anyway?" in res.stderr and "Nothing was stopped." in res.stderr
+    assert box.calls[-1][:2] != ["model", "stop"]
+    res = runner.invoke(app, ["stop", "xvla-base-p150"], input="y\n", env={"COLUMNS": "200"})
+    assert res.exit_code == 0 and box.calls[-1] == ["model", "stop", XVLA]
+
+
+def test_a_model_this_home_served_stops_without_asking(box):
+    """What TT-Robotics started (`serve`, `serve --stack`, `demo up`) is stopped without a question."""
+    from tt_robotics.robotics import serving
+    xvla = next(board.Container(**c) for c in json.loads((FIX / "containers.json").read_text())
+                if c["name"] == "tt-model-xvla-base-p150-default")
+    serving.note_served(xvla, XVLA)
+    try:
+        assert {r.name: r.started_by for r in running.running(probe=False)}["xvla-base-p150"] == "tt-robotics"
+        res = _invoke("stop", "xvla-base-p150")
+        assert res.exit_code == 0 and box.calls[-1] == ["model", "stop", XVLA], res.stderr
+    finally:
+        (config.RUN_DIR / "served.json").unlink()
 
 
 def test_stop_a_co_host_stops_all_its_members_and_a_member_alone_is_refused(box):
@@ -426,6 +478,13 @@ def test_api_stop_starts_a_job_and_refuses_unknown_names_and_lone_members(api, m
     assert api.post("/api/robotics/stop", json={"name": "gr00t"}).status_code == 404
     r = api.post("/api/robotics/stop", json={"name": "whisper"})
     assert r.status_code == 400 and r.json()["error"]["detail"]["next_step"] == "tt robotics stop speech"
+    # X-VLA was served with tt serve, not by TT-Robotics: the page asks first, then passes --yes
+    r = api.post("/api/robotics/stop", json={"name": "xvla-base-p150"})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "confirm_required" and len(ran) == 1
+    assert r.json()["error"]["message"].startswith("TT-Robotics did not start xvla-base-p150: It was started by")
+    assert r.json()["error"]["detail"]["next_step"] == "tt robotics stop xvla-base-p150 --yes"
+    assert api.post("/api/robotics/stop", json={"name": "xvla-base-p150", "yes": True}).status_code == 200
+    assert ran[-1] == (["tt", "robotics", "stop", "xvla-base-p150", "--yes", "--json"], "stop")
 
 
 def test_api_logs_gives_the_last_lines_and_the_command(api):

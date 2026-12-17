@@ -11,8 +11,8 @@ file's args and local packages apply); any other model through `tt serve MODEL -
 PROFILE --yes`, which returns once the endpoint answers. A run killed before it gave the models back leaves its record
 pending: `train --restore` finishes it.
 
-Only models served through tt can be taken. A chip held by a process, a container tt did not start or another run is
-refused by name before anything stops. Each model is stopped once with `tt model stop`; a refusal is a card (v3 D29),
+Only models served through tt can be taken, and only your own: a chip held by a process, a container tt did not start,
+another run or a model another user served is refused by name before anything stops. Each model is stopped once with `tt model stop`; a refusal is a card (v3 D29),
 and what was already stopped is served again."""
 from __future__ import annotations
 
@@ -113,6 +113,15 @@ def plan(chips: list[int]) -> list[Model]:
             raise Failure(f"{name} holds a chip this run needs, and tt does not list it",
                           detail="--take-chips stops and restores only models served through tt (`tt model ps`).",
                           consequence="Nothing was stopped.", actions=[f"See who holds what: {_prog()} status"], code=1)
+        owner = mine[0].owner
+        if owner is not None and owner != running.me():   # Nate's QB2 test, finding 19: never another person's model
+            held_here = sorted(set(c.chips) & set(chips))
+            raise Failure(f"{name} on chip {', '.join(map(str, held_here))} is {owner}'s",
+                          detail=f"Its container runs as {owner}: --take-chips stops, and serves again, only models "
+                                 "that are yours.",
+                          consequence="Nothing was stopped.",
+                          actions=[f"Ask {owner} to free chip {', '.join(map(str, held_here))}",
+                                   f"See which chips are free: {_prog()} status"], code=1)
         target = mine[0].target or s.get("name", "")
         also = sorted({r.container for r in rows if r.target == target and r.container != name})
         if also:
@@ -348,6 +357,11 @@ def restore(rec: dict, ui: Ui, *, skip: dict[str, str] | None = None) -> bool:
         ui.note(f"serving {m.name} again on {m.where()}: {m.commands['restore']}")
         err = _serve(m, log)
         m.state, m.error = ("failed", err) if err else ("restored", None)
+        if not err:   # TT-Robotics started this container: `stop` stops it without asking
+            from .. import serving
+            c = serving.running_container(m.target, m.container)
+            if c is not None:
+                serving.note_served(c, m.target)
         _save(rec, ms)
         ui.row("✓" if not err else "✗", f"Served {m.name} again" if not err else f"{m.name} was not served again",
                "success" if not err else "error", time.monotonic() - t0, m.where())
