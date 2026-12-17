@@ -10,7 +10,8 @@ Checks, in order: `/health`; `/info` follows the contract; the request (the serv
 `/info` field by field; `/predict` answers 200; the answer follows the contract and has every action group at the
 advertised width and horizon, with finite values; and, when `/demo` ships an expected output, the answer correlates
 with it (Pearson over all actions, the demo's own gate or 0.999). A refusal from the server is reported against the
-fields its message names.
+fields its message names. A server that says it is still starting (`starting`, or HTTP 503, which the contract allows
+while it starts) is not checked: the result says so (`starting`).
 """
 from __future__ import annotations
 
@@ -22,10 +23,12 @@ from pathlib import Path
 from typing import Any
 
 from . import contract
-from .client import Unreachable
+from .client import HttpError, Starting, Unreachable
 from .contract import FieldError
 
 NON_FINITE = "non-finite values"
+WRONG_HORIZON = "wrong horizon"     # an answer in the contract's shape that disagrees with /info: a model bug
+STARTING = "the server is still starting"
 
 
 @dataclass
@@ -49,7 +52,10 @@ class CheckResult:
     curl: str | None = None
     payload: str | None = None
     payload_format: str = "contract"          # "server": an adapted server's own wire format (not for --observation)
-    off_contract: list[str] = field(default_factory=list)   # the server's documents that do not follow the contract
+    # what of the server does not follow the contract: "/info", "/demo" (a 200 of another shape), "/predict" (it
+    # refuses the contract's request fields), "/predict answer" (an answer the contract's schema rejects)
+    off_contract: list[str] = field(default_factory=list)
+    starting: bool = False                    # the server answers but is not ready yet: nothing was checked
     notes: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -93,7 +99,7 @@ def check_answer(doc: Any, inputs: contract.Inputs) -> tuple[list[FieldError], d
     shapes: dict[str, list[int]] = {}
     finite = True
     if doc["action_horizon"] != H:
-        errors.append(FieldError("response.action_horizon", "wrong horizon", expected=H, got=doc["action_horizon"]))
+        errors.append(FieldError("response.action_horizon", WRONG_HORIZON, expected=H, got=doc["action_horizon"]))
     for g, width in inputs.action_groups.items():
         if g not in doc["actions"]:
             errors.append(FieldError(f"actions.{g}", "missing action group", expected=f"{H} x {width}"))
@@ -167,7 +173,8 @@ def run(client, observation: dict | None = None, payload_dir: Path | None = None
         err(FieldError("/health", "no answer", got=str(e)).to_dict())
         return res
     if h.status == 503 or (isinstance(h.doc, dict) and h.doc.get("status") == "starting"):
-        err(FieldError("/health", "the server is still starting", expected="status ok").to_dict())
+        err(FieldError("/health", STARTING, expected="status ok").to_dict())
+        res.starting = True
         return res
     for e in contract.validate("health", h.doc):
         err(FieldError(f"health.{e.field}", e.problem, e.expected, e.got).to_dict())
@@ -177,15 +184,30 @@ def run(client, observation: dict | None = None, payload_dir: Path | None = None
         res.errors += [FieldError(f"info.{x.field}", x.problem, x.expected, x.got).to_dict() for x in e.errors]
         res.off_contract.append("/info")
         return res
+    except Starting as e:
+        err(FieldError("/info", STARTING, got=str(e)).to_dict())
+        res.starting = True
+        return res
     inputs = info.inputs
     res.model = info.name or info.model
     res.horizon = inputs.action_horizon
+    if info.status == "starting":
+        err(FieldError("info.status", STARTING, expected="ok", got="starting").to_dict())
+        res.starting = True
+        return res
 
     # 2. the request
     demo = None
     if observation is None:
         try:
             demo = client.demo()
+        except Starting as e:
+            err(FieldError("/demo", STARTING, got=str(e)).to_dict())
+            res.starting = True
+            return res
+        except HttpError as e:        # a failing server, not a document of another shape
+            err(FieldError("/demo", f"HTTP {e.status}", got=e.doc).to_dict())
+            return res
         except contract.ContractError as e:
             res.errors += [FieldError(f"demo.{x.field}", x.problem, x.expected, x.got).to_dict() for x in e.errors]
             res.off_contract.append("/demo")
@@ -219,6 +241,10 @@ def run(client, observation: dict | None = None, payload_dir: Path | None = None
         return res
     res.sent = True
     res.timing_ms["client"] = None if reply.ms is None else round(reply.ms, 2)
+    if reply.status == 503:
+        err(FieldError("/predict", STARTING, got=str(reply.doc)[:300]).to_dict())
+        res.starting = True
+        return res
     if not reply.ok:
         detail = reply.doc.get("detail", reply.doc) if isinstance(reply.doc, dict) else reply.doc
         wants = request_schema_refusal(reply.status, detail)
@@ -236,8 +262,8 @@ def run(client, observation: dict | None = None, payload_dir: Path | None = None
     # 4. the answer
     problems, res.actions, res.finite = check_answer(reply.doc, inputs)
     res.errors += [p.to_dict() for p in problems]
-    if any(p.field.startswith("response.") for p in problems):
-        res.off_contract.append("/predict")
+    if any(p.field.startswith("response.") and p.problem != WRONG_HORIZON for p in problems):
+        res.off_contract.append("/predict answer")    # the schema rejects it; a horizon /info disagrees with is a bug
     res.shape_ok = all(p.problem == NON_FINITE for p in problems)
     if isinstance(reply.doc, dict) and isinstance(reply.doc.get("timing_ms"), dict):
         t = reply.doc["timing_ms"]

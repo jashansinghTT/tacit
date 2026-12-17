@@ -143,6 +143,8 @@ These shapes are stable: fields may be added, none renamed or removed.
  "timing_ms": {"client": 93.7, "server": 88.2, "device": 52.4},
  "curl": "curl -sS -X POST http://127.0.0.1:21030/predict -H 'Content-Type: application/json' --data-binary @/path/predict-127.0.0.1-21030.json",
  "payload": "/path/predict-127.0.0.1-21030.json", "payload_format": "contract",   // "server" through an adapter
+ "off_contract": [],      // what is of another shape: "/info", "/demo", "/predict" (its request), "/predict answer"
+ "starting": false,       // true: the server says it is still starting; nothing was checked
  "notes": []}
 ```
 
@@ -225,6 +227,14 @@ wants and refuses), what that means for the commands, and where to go next: this
 its own request format. Exit 1. `tt robotics list` says the same per policy before anything is served, in its
 **CONTRACT** column: `yes`, `adapter` (read through the adapter above), `no`, or `unknown` for a policy TT-Robotics has
 not looked at (serve it and run `tt robotics check`).
+
+Only a server of another shape gets that card: no `/info`, an `/info` or `/demo` the schemas reject, a `/predict` that
+refuses the contract's field names, or an answer the schema rejects (then the card says the request was taken, so
+`bench` still times it). Another HTTP error is a failing server, and the commands say which endpoint failed. A server
+that says it is still starting (`"starting"` in `/health` or `/info`, or 503 from any endpoint) gets "NAME is still
+starting" from `spec`, `check` and `bench`, with when to try again. An answer in the contract's shape that disagrees
+with `/info` (another horizon, a missing group, the wrong width) is what `check` is for: its usual report, field by
+field.
 
 ## The reference server
 

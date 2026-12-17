@@ -67,20 +67,35 @@ def resolve_url(model: str | None) -> str:
                       actions=[f"tt robotics spec {e.names[0]}", "tt robotics status"], code=2) from None
 
 
+def still_starting(name: str | None, called: str, detail: str, evidence: str | None = None) -> Failure:
+    """The card for a policy that is not ready yet (Nate's QB2 test, finding 6): "NAME is still starting", and when to
+    try again. `name` is what `tt robotics status` calls it (then its log is named too), else `called`."""
+    actions = ["Try again when tt robotics status shows it ready: tt robotics status"]
+    if name:
+        actions.append(f"Follow its boot: tt robotics logs {name} --follow")
+    return Failure(f"{name or called} is still starting", detail=detail, evidence=evidence, actions=actions)
+
+
 def unreachable(url: str, e: Exception) -> Failure:
     """No answer at `url`: "NAME is still starting" when status says so, else "No policy answers"."""
     from ..robotics.policy.client import starting
 
     name = starting(url)
     if name:
-        return Failure(f"{name} is still starting", detail=f"Its server does not answer at {url} yet.",
-                       evidence=str(e), actions=["Try again when tt robotics status shows it ready: tt robotics status",
-                                                 f"Follow its boot: tt robotics logs {name} --follow"])
+        return still_starting(name, name, f"Its server does not answer at {url} yet.", str(e))
     return Failure(f"No policy answers at {url}", evidence=str(e), actions=["tt robotics status", SERVE_HINT])
 
 
+def not_ready(model: str | None, client, url: str, e: Exception | str) -> Failure:
+    """`still_starting` for a server that answers but says it is not ready (status `starting`, or HTTP 503)."""
+    from ..robotics.policy.client import name_at
+
+    return still_starting(name_at(url), who(model, client, url),
+                          f"It answers at {url} but has not loaded its model yet.", str(e))
+
+
 CONTRACT_DOC = "docs/POLICY-SERVER.md"
-_WHERE = {"info": "/info", "demo": "/demo", "predict-request": "/predict", "predict-response": "/predict"}
+_WHERE = {"info": "/info", "demo": "/demo", "predict-request": "/predict", "predict-response": "/predict answer"}
 
 
 def _problem(e) -> str:
@@ -97,9 +112,13 @@ def off_contract(who: str, url: str, problems: list, where: list[str]) -> Failur
 
     if "/info" in where:
         consequence = "spec, check and bench read a policy only through the contract, so they cannot read this one."
-    else:
+    elif "/demo" in where or "/predict" in where:
         consequence = ("Its /info does, so spec reads it; check and bench send the contract's requests, which this "
                        "server does not take, so they cannot test it.")
+    else:   # only its answer: it took the contract's request
+        consequence = ("Its /info does and it takes the contract's request, so spec reads it and bench times it; its "
+                       "answer is not in the contract's shape, so check cannot judge its actions and a client written "
+                       "for the contract cannot read them.")
     actions = [f"What a policy server must answer: {doc_url(CONTRACT_DOC)}"]
     bundle = None if url.startswith("recorded:") else bundle_at(url)
     if bundle and re.fullmatch(r"[\w.-]+/[\w.-]+", bundle):
@@ -139,6 +158,12 @@ def _connect(model: str | None, recorded: Path | None = None, record: Path | Non
         return pc.connect(recorded=recorded) if recorded else pc.connect(target, record=record)
     except pc.Unreachable as e:
         raise unreachable(target, e) from None
+    except pc.Starting as e:
+        raise not_ready(model, None, target, e) from None
+    except pc.HttpError as e:    # a failing server, not one of another shape
+        name = pc.name_at(target)
+        raise Failure(f"{who(model, None, target)} answered {e.path} with HTTP {e.status}", evidence=str(e),
+                      actions=[f"Read its log: tt robotics logs {name}" if name else "tt robotics status"]) from None
     except FileNotFoundError as e:
         raise Failure(f"Not a recording: {target}", evidence=str(e), code=2) from None
     except ContractError as e:
@@ -346,8 +371,7 @@ def register(app: typer.Typer) -> None:
             except ContractError as e:
                 raise contract_failure(who(model, c, c.url), c.url, e) from None
             if info.status == "starting":
-                raise Failure(f"{c.url} is still starting", detail="Its /info will be complete once it is ready.",
-                              actions=["tt robotics status"])
+                raise not_ready(model, c, c.url, "its /info says status starting")
             s = describe(info, url=c.url, contract=c.contract)
         except Failure as f:
             _fail(f, json_out)
@@ -378,14 +402,18 @@ def register(app: typer.Typer) -> None:
             _fail(Failure("--recorded checks files, not a server", detail="Drop MODEL, --record and --print.",
                           code=2), json_out)
         try:
-            r = chk.run(_connect(model, recorded, record), observation=_read_observation(observation))
+            c = _connect(model, recorded, record)
+            r = chk.run(c, observation=_read_observation(observation))
         except Failure as f:
             _fail(f, json_out)
-        if r.off_contract:   # one card, not a list of the fields a server of another shape lacks
-            f = off_contract(who(model, r.model, r.url), r.url, r.errors, r.off_contract)
+        if r.starting or r.off_contract:   # one card, not a list of fields
+            f = (not_ready(model, c, r.url, "; ".join(_problem(e) for e in r.errors)) if r.starting else
+                 off_contract(who(model, r.model, r.url), r.url, r.errors, r.off_contract))
             Ui().card(f)
             if json_out:
                 emit_json({**r.to_dict(), "error": f.to_dict()})
+            if print_curl and r.curl and r.sent:     # the request it took, to see its answer
+                typer.echo(r.curl, err=json_out)
             raise typer.Exit(1)
         if json_out:
             emit_json(r.to_dict() if r.ok else {**r.to_dict(), "error": _check_card(r).to_dict()})
@@ -438,6 +466,8 @@ def register(app: typer.Typer) -> None:
                   json_out)
         except ContractError as e:
             _fail(contract_failure(who(model, c, c.url), c.url, e), json_out)
+        except bn.Starting as e:
+            _fail(not_ready(model, c, c.url, e), json_out)
         except bn.Unreachable as e:
             _fail(Failure("The policy stopped answering", evidence=str(e), actions=["tt robotics status"]), json_out)
         except Failure as f:

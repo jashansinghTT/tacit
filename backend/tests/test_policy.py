@@ -541,6 +541,136 @@ def test_api_spec_of_a_policy_still_starting_is_503(api, box, resetting):
     assert r.json()["error"]["message"] == "gr00t is still starting."
 
 
+class _Answers(_Fixture):
+    """A contract server (one bundle's recording) whose answers a test sets per endpoint: `answers["demo"] = (503,
+    {...})`; an endpoint not named answers from the recording."""
+
+    def do_GET(self):  # noqa: N802
+        a = self.server.answers.get(self.path.strip("/"))
+        return self._send(*a) if a else super().do_GET()
+
+    def do_POST(self):  # noqa: N802
+        self.server.bodies.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+        a = self.server.answers.get("predict")
+        self._send(*a) if a else self._send(200, json.loads((self.server.dir / "predict.json").read_text()))
+
+
+@pytest.fixture()
+def answering():
+    servers = []
+
+    def start(bundle: str = "GR00T-N1.7-3B-p150", **answers):
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), _Answers)
+        srv.dir, srv.refuse, srv.bodies, srv.answers = FIX / bundle, None, [], answers
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        servers.append(srv)
+        return srv, f"http://127.0.0.1:{srv.server_address[1]}"
+
+    yield start
+    for s in servers:
+        s.shutdown()
+        s.server_close()
+
+
+STILL_LOADING = 503, {"detail": "model is still starting"}
+
+
+def _booting(start, **more):
+    """GR00T N1.7 after its HTTP server is up and before its model is loaded: /health and /info say `starting`, /demo
+    and /predict answer 503, as the contract allows while a server starts."""
+    info = {**_doc("GR00T-N1.7-3B-p150", "info"), "status": "starting"}
+    return start(health=(200, {"status": "starting", "model": info.get("model"), "device": None}), info=(200, info),
+                 demo=STILL_LOADING, predict=STILL_LOADING, **more)
+
+
+@pytest.mark.parametrize("verb", ["spec", "check", "bench"])
+def test_a_policy_that_answers_while_its_model_loads_is_said_to_be_starting(box, answering, verb):
+    """Nate's QB2 test, finding 6 (tacit#5): `serve --detach`, then at once `bench`. Once its HTTP server is up and
+    before the model has loaded, bench said "does not follow the policy-server contract" (its /demo answered 503).
+    spec, check and bench all say it is still starting, and when to try again."""
+    _, url = _booting(answering)
+    argv = [verb, url] + (["-n", "2"] if verb == "bench" else [])
+    res = runner.invoke(app, argv + ["--json"])
+    assert res.exit_code == 1 and isinstance(res.exception, SystemExit), res.exception
+    err = json.loads(res.stdout)["error"]
+    assert err["cause"] == "GR00T-N1.7-3B-p150 is still starting", err
+    assert err["actions"][0]["label"] == "Try again when tt robotics status shows it ready: tt robotics status"
+    res = runner.invoke(app, argv)
+    assert "is still starting" in res.stderr and "does not follow" not in res.output and "Traceback" not in res.output
+    box += _rows(("gr00t-n1.7-3b-p150", "changh95/GR00T-N1.7-3B-p150", "policy", url))     # status knows its name
+    err = json.loads(runner.invoke(app, [verb, "gr00t-n1.7-3b-p150", "--json"] + argv[2:]).stdout)["error"]
+    assert err["cause"] == "gr00t-n1.7-3b-p150 is still starting"
+    assert "Follow its boot: tt robotics logs gr00t-n1.7-3b-p150 --follow" in [a["label"] for a in err["actions"]]
+
+
+def test_api_spec_of_a_policy_whose_info_answers_503_is_starting(api, box, answering):
+    _, url = answering(info=STILL_LOADING)
+    r = api.get("/api/robotics/spec", params={"model": url})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "starting"
+
+
+@pytest.mark.parametrize("where", ["info", "demo", "predict"])
+def test_a_503_from_any_endpoint_is_starting_not_off_the_contract(box, answering, where):
+    """The contract lets a server answer 503 while it starts, on any endpoint, also after /health said ok."""
+    _, url = answering(**{where: STILL_LOADING})
+    for argv in (["check", url], ["bench", url, "-n", "2", "--warmup", "1"]):
+        res = runner.invoke(app, argv + ["--json"])
+        err = json.loads(res.stdout)["error"]
+        assert res.exit_code == 1 and err["cause"].endswith("is still starting"), (argv, err)
+        assert "does not follow" not in res.output
+
+
+def test_an_info_that_fails_is_a_failing_server_and_no_info_is_off_the_contract(box, answering, api):
+    """An HTTP error from /info is a failing server; a server with no /info at all (404) is not on the contract."""
+    _, url = answering(info=(500, {"detail": "Internal Server Error"}))
+    for argv in (["spec", url], ["check", url], ["bench", url, "-n", "2"]):
+        err = json.loads(runner.invoke(app, argv + ["--json"]).stdout)["error"]
+        assert err["cause"] == f"{url} answered /info with HTTP 500", (argv, err)
+    assert api.get("/api/robotics/spec", params={"model": url}).json()["error"]["code"] == "server_error"
+    _, url = answering(info=(404, {"detail": "Not Found"}))
+    err = json.loads(runner.invoke(app, ["check", url, "--json"]).stdout)["error"]
+    assert err["cause"] == f"{url} does not follow the policy-server contract"
+
+
+def test_a_demo_that_fails_is_a_check_failure_not_off_the_contract(box, answering):
+    """An HTTP error from /demo is a failing server, not a document of another shape."""
+    _, url = answering(demo=(500, {"detail": "Internal Server Error"}))
+    res = runner.invoke(app, ["check", url])
+    assert res.exit_code == 1 and "does not follow" not in res.output
+    assert "/demo" in res.stdout and "HTTP 500" in res.stdout
+    err = json.loads(runner.invoke(app, ["bench", url, "-n", "2", "--json"]).stdout)["error"]
+    assert err["cause"] == "The bench could not run" and "HTTP 500" in err["detail"]
+
+
+def test_an_answer_that_disagrees_with_info_is_a_check_failure_with_the_full_report(box, answering, tmp_path):
+    """A /predict answer whose action_horizon is not /info's took the contract's request and answered in its shape:
+    a model bug check exists to catch, reported with the actions, the timing and the payload, not the
+    off-contract card."""
+    predict = _doc("GR00T-N1.7-3B-p150", "predict")
+    _, url = answering(predict=(200, {**predict, "action_horizon": predict["action_horizon"] + 1}))
+    res = runner.invoke(app, ["check", url, "--print"])
+    assert res.exit_code == 1 and "does not follow" not in res.output
+    assert "response.action_horizon" in res.stdout and "wrong horizon" in res.stdout
+    for text in ("actions ", "timing ", "payload "):
+        assert text in res.stdout, text
+    assert "curl -sS -X POST" in res.stdout
+    out = json.loads(runner.invoke(app, ["check", url, "--json"]).stdout)
+    assert out["off_contract"] == [] and out["error"]["cause"].startswith("Check failed")
+
+
+def test_an_answer_of_another_shape_is_off_the_contract_and_says_what_still_works(box, answering):
+    """An answer the contract's schema rejects is off the contract; the request went through, so the card says spec
+    reads it and bench times it, not that it refuses the contract's requests."""
+    predict = _doc("GR00T-N1.7-3B-p150", "predict")
+    _, url = answering(predict=(200, {"action": predict["actions"], "timing_ms": predict["timing_ms"]}))
+    res = runner.invoke(app, ["check", url, "--json", "--print"])
+    err = json.loads(res.stdout)["error"]
+    assert res.exit_code == 1 and err["cause"] == "GR00T-N1.7-3B-p150 does not follow the policy-server contract"
+    assert "which this server does not take" not in err["consequence"]
+    assert "takes the contract's request" in err["consequence"] and "bench times it" in err["consequence"]
+    assert "curl -sS -X POST" in res.stderr                          # --print still gives the request it took
+
+
 # ------------------------------------------------------------------------------------------------ the reference server
 
 @pytest.fixture(scope="module")
