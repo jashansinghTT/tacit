@@ -219,3 +219,19 @@ def test_the_help_links_the_guide_at_this_release_not_a_checkout_path():
         for line in path.read_text().splitlines():
             if "actions=" in line or "next_step" in line:
                 assert "docs/POLICY-SERVER.md" not in line.replace("doc_url('docs/POLICY-SERVER.md')", ""), (path, line)
+
+
+def test_no_command_s_help_names_a_checkout_path():
+    """Nate's QB2 test, finding 20: `spec --help` said "(docs/POLICY-SERVER.md)", a path only a checkout has (the
+    test above reads only the cards' source lines). Every command's rendered help, epilog included, links a page at
+    this release's tag instead."""
+    from typer.testing import CliRunner
+
+    runner, found = CliRunner(), []
+    for path in ["", *sorted(COMMANDS)]:
+        out = runner.invoke(app, [*path.split(), "--help"], env={"COLUMNS": "200"}).stdout
+        found += [f"{path or 'tt-robotics'}: {m.group(0)}" for m in re.finditer(r"(?<![/\w.-])docs/[\w./-]+", out)]
+    assert not found, found
+    spec = runner.invoke(app, ["spec", "--help"], env={"COLUMNS": "200"}).stdout
+    from tt_robotics.cli.common import doc_url
+    assert f"The policy-server contract: {doc_url('docs/POLICY-SERVER.md')}" in spec

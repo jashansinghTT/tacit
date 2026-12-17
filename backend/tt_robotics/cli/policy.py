@@ -349,7 +349,7 @@ def _print_bench(b) -> None:
 
 
 def register(app: typer.Typer) -> None:
-    @app.command(rich_help_panel=PANEL)
+    @app.command(rich_help_panel=PANEL, epilog=f"The policy-server contract: {doc_url(CONTRACT_DOC)}")
     def spec(
         model: str = typer.Argument(None, help=MODEL_HELP, show_default=False),
         recorded: Path = typer.Option(None, "--recorded", exists=True, file_okay=False,
@@ -358,7 +358,7 @@ def register(app: typer.Typer) -> None:
     ) -> None:
         """What a served policy expects and returns: cameras, frames, sizes, state, instruction, actions, horizon.
 
-        Read from the policy's own /info (docs/POLICY-SERVER.md), never from per-model code."""
+        Read from the policy's own /info (the policy-server contract), never from per-model code."""
         from ..robotics.policy.contract import ContractError
         from ..robotics.policy.spec import describe
 
