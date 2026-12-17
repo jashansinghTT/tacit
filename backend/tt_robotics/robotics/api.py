@@ -133,7 +133,7 @@ class StopBody(BaseModel):
 
 
 def _container_of(name: str, member_ok: bool = False):
-    """(tt's name for the container, its rows) or an error response: 404 unknown, 400 a name several containers
+    """(tt's name for the container, its rows, every row) or an error response: 404 unknown, 400 a name several containers
     answer to, or (unless `member_ok`) a co-host member alone."""
     from .. import commands
     from . import running
@@ -155,7 +155,7 @@ def _container_of(name: str, member_ok: bool = False):
         return None, _err(400, "cohost_member", f"{name} runs in the co-host {first.group} with "
                           f"{', '.join(r.name for r in every if r.name != first.name)}; they stop together.",
                           {"group": first.group, "next_step": commands.render_robotics("stop", first.group)["command"]})
-    return (first.target, every if not first.group or name == first.group else found), None
+    return (first.target, every if not first.group or name == first.group else found, rows), None
 
 
 @router.post("/stop")
@@ -178,13 +178,16 @@ def stop(body: StopBody):
     found, error = _container_of(body.name)
     if error is not None:
         return error
-    from ..cli.run import not_ours
-    refused = None if body.yes else not_ours(body.name, found[1])
-    if refused is not None:   # someone else's, or served outside TT-Robotics: the page asks first (Nate's finding 19)
-        first = found[1][0]
-        return _err(409, "confirm_required", f"{refused.cause}: {refused.detail} Stop it anyway?",
+    from ..cli.run import not_ours, stop_question
+    from . import running
+    plan = running.stop_plan(found[1][0], found[2])
+    refused = None if body.yes else not_ours(body.name, plan)
+    if refused is not None:   # someone else's, served outside TT-Robotics, or it takes other instances along: the page
+        first = found[1][0]   # asks first (Nate's finding 19)
+        detail = refused.detail.replace("\n", " ")
+        return _err(409, "confirm_required", f"{refused.cause}: {detail} {stop_question(plan)}",
                     {"name": first.group or first.name, "owner": first.owner, "started_by": first.started_by,
-                     "next_step": commands.render_robotics("stop", body.name, yes=True)["command"]})
+                     "also": plan.also, "next_step": commands.render_robotics("stop", body.name, yes=True)["command"]})
     job = jobs.run_command(commands.render_robotics("stop", body.name, yes=body.yes, json=True)["argv"], "stop")
     return {"job": job.to_dict(), "command": job.cli}
 

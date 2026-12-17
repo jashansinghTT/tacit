@@ -19,6 +19,7 @@ and down survive between commands.
 from __future__ import annotations
 
 import json
+import shlex
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -35,7 +36,7 @@ BUSY_GRACE_S = 120.0
 STARTING_GRACE_S = 3600.0
 PROBE_TIMEOUT_S = 2.0
 HOST = "127.0.0.1"
-LABEL = "org.tenstorrent.tt-model"          # tt-model's package name for a container
+LABEL = "org.tenstorrent.tt-model"          # tt-model's package name for a container: what its `stop` acts on
 INSTANCE_LABEL = f"{LABEL}.instance"        # `serve --name NAME`: one package and profile running more than once
 
 
@@ -63,10 +64,14 @@ class RunningModel:
     commands: dict = field(default_factory=dict)
     owner: str | None = None     # the login its container runs as (tt-model serves as the user who asked); None: unknown
     instance: str | None = None  # tt-model's instance name (`serve --name`); None for the unnamed one
+    also_stops: list[str] = field(default_factory=list)   # the other models `stop` takes down with it (stop_plan)
+    profile: str | None = None   # tt-model's profile for its container
+    package: str = ""            # tt-model's package name for its container (`tt model stop` acts on all of them)
 
     def to_dict(self) -> dict:
         d = asdict(self)
-        d.pop("target")
+        for k in ("target", "profile", "package"):
+            d.pop(k)
         return d
 
 
@@ -247,7 +252,8 @@ def running(probe: bool = True) -> list[RunningModel]:
                   "stack": by_stack or ((recipe.get("stack_name") or "reference") if app_started else None), "target": target,
                   "started_by": "tt-robotics" if app_started or by_stack or by_serve else
                   ("tt" if s.get("backend") == "model-manager" else "other"), "owner": login(c.user if c else ""),
-                  "instance": instance}
+                  "instance": instance, "profile": labels.get(f"{LABEL}.profile") or s.get("profile") or None,
+                  "package": labels.get(LABEL) or s.get("name", "")}
         since = c.started_at if c else str(s.get("started_at"))
         if labels.get("tt.model.kind") == "cohost":
             ports = c.ports if c else []
@@ -278,6 +284,8 @@ def running(probe: bool = True) -> list[RunningModel]:
                                endpoint=s.get("base_url") if openai and s.get("base_url") else base, health="", why="", **common)
             rows.append((row, base + health, since, common["uptime_s"], None, False))
     _distinct([r[0] for r in rows])
+    for row, *_ in rows:
+        row.also_stops = stop_plan(row, [r[0] for r in rows]).also
     seen, now = _read_seen(), time.time()
     with ThreadPoolExecutor(max_workers=max(1, len(rows))) as pool:
         results = list(pool.map(lambda r: _get(r[1])[0] if probe else "error", rows))
@@ -361,3 +369,38 @@ def resolve(name: str, rows: list[RunningModel] | None = None) -> list[RunningMo
         if found:
             return found
     raise NotRunning(name)
+
+
+@dataclass
+class StopPlan:
+    """How `stop` stops one model's container, and what else that command stops."""
+    argv: list[str]
+    shown: str                   # the command as a person types it
+    by_tt: bool                  # `tt model stop` (takes --json), else tt's tt-model
+    stops: list[RunningModel]    # one row per container the command stops, the one asked for first
+    also: list[str]              # the other models it stops (their status names)
+
+
+def stop_plan(row: RunningModel, rows: list[RunningModel]) -> StopPlan:
+    """The narrowest command that stops `row`'s container. tt-model's `stop PACKAGE` stops every instance of the
+    package: the unnamed one of each profile and each `serve --name` instance; `--profile` keeps it to one profile,
+    `--name` to one instance. `tt model stop` takes no --name, so an instance is stopped with tt's tt-model
+    (`tt-model stop TARGET --name NAME`). Nothing stops the unnamed instance alone: its stop takes the package's
+    instances with it, and `also` names them (as it does when tt's tt-model is not found)."""
+    kin = [r for r in rows if r.package == row.package] if row.package else [r for r in rows if r.container == row.container]
+
+    def reach(profile: str | None, instance: str | None) -> list[RunningModel]:
+        return [r for r in kin if (profile is None or r.profile == profile) and (instance is None or r.instance == instance)]
+
+    ttm = tools.tt_model() if row.instance else None
+    instance = row.instance if ttm else None
+    profile, hits = None, reach(None, instance)
+    if row.profile and len({r.container for r in reach(row.profile, instance)}) < len({r.container for r in hits}):
+        profile, hits = row.profile, reach(row.profile, instance)
+    tail = [row.target] + (["--name", instance] if instance else []) + (["--profile", profile] if profile else [])
+    argv = [ttm, "stop", *tail] if instance else [tools.tt(), "model", "stop", *tail]
+    shown = shlex.join(["tt-model", "stop", *tail] if instance else ["tt", "model", "stop", *tail])
+    firsts = [row] + [r for i, r in enumerate(hits) if r.container != row.container
+                      and all(x.container != r.container for x in hits[:i])]
+    return StopPlan(argv=argv, shown=shown, by_tt=not instance, stops=firsts,
+                    also=[r.group or r.name for r in firsts[1:]])

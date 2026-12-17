@@ -51,7 +51,7 @@ $ tt robotics status --json
 {"models": [{"name": "xvla-base-p150", "model": "changh95/xvla-base-p150", "role": "policy", "group": null,
              "chips": [3], "endpoint": "http://127.0.0.1:20000", "health": "ready", "why": "answers",
              "uptime_s": 995, "container": "tt-model-xvla-base-p150-default", "stack": null, "started_by": "tt",
-             "owner": "maria", "bundle": "changh95/xvla-base-p150", "instance": null,
+             "owner": "maria", "bundle": "changh95/xvla-base-p150", "instance": null, "also_stops": [],
              "commands": {"logs": "tt robotics logs xvla-base-p150", "stop": "tt robotics stop xvla-base-p150"}}, …],
  "app": {"running": false, "url": null, "version": null, "command": "tt robotics ui"},
  "free_chips": [], "held": [], "command": "tt robotics status"}
@@ -133,6 +133,21 @@ Without a terminal (a script, a job) it refuses with that card and exits 1; `--y
 --json` has each model's `started_by` (`tt-robotics`, `tt`, `other`) and `owner` (the login its container runs as).
 The web UI's Stop dialog says the same before you confirm.
 
+A bundle served more than once is stopped one instance at a time where tt-model can: an instance served with
+`--name` stops alone (`tt-model stop BUNDLE --name NAME`, with tt's tt-model, as `tt model stop` takes no `--name`).
+The unnamed instance cannot: tt-model stops it only together with the bundle's other instances, so `stop` names
+each one it would take along, and whose it is, and asks first, even when TT-Robotics started them all (`status
+--json` lists them in each model's `also_stops`):
+
+```console
+$ tt robotics stop xvla-base-p150
+Stopping xvla-base-p150 also stops rf-e2e-other. xvla-base-p150 is the unnamed instance of changh95/xvla-base-p150: tt
+model stop changh95/xvla-base-p150 stops every instance of it, and tt-model cannot stop that one alone.
+rf-e2e-other: started by alice, with tt serve, 26.0s ago, not by TT-Robotics; it runs on chip 1.
+Stop both? [y/N]: n
+Nothing was stopped.
+```
+
 Naming a co-host stops all its members in one go:
 
 ```console
@@ -199,5 +214,5 @@ Stop a served model: `tt model stop` for its container. A co-host stops with all
 | Option | What it does |
 |---|---|
 | `--stack FILE` | Stop what this stack started (a deployment file or a name from `stacks/`). |
-| `--yes`, `-y` | Stop it without asking, also when TT-Robotics did not start it. |
+| `--yes`, `-y` | Stop it without asking, also when TT-Robotics did not start it or when its stop takes other instances of its bundle along. |
 | `--json` | Print the result as JSON on stdout. |

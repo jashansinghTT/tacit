@@ -460,22 +460,44 @@ def stack_status(name: str, *, json_out: bool) -> int:
     return 0
 
 
-def not_ours(name: str, rows) -> Failure | None:
-    """The refusal for stopping a model this TT-Robotics home did not start (Nate's QB2 test, finding 19: `stop`
-    stopped whatever matched the name, anyone's), naming whose it is; None when TT-Robotics started it."""
+def not_ours(name: str, plan) -> Failure | None:
+    """The refusal for a stop that takes down a model this TT-Robotics home did not start (Nate's QB2 test, finding
+    19: `stop` stopped whatever matched the name, anyone's), or more models than the one named (tt-model stops the
+    unnamed instance of a bundle only with its other instances), naming each and whose it is; None when the stop
+    takes down only the model named, and TT-Robotics started it."""
     from ..robotics import running
-    first = rows[0]
-    if first.started_by == "tt-robotics":
+    first, others = plan.stops[0], plan.stops[1:]
+    theirs = [r for r in plan.stops if r.started_by != "tt-robotics"]
+    if not theirs and not others:
         return None
     what = first.group or first.name
-    since = f", {elapsed(first.uptime_s)} ago" if first.uptime_s is not None else ""
-    other = first.owner is not None and first.owner != running.me()
-    return Failure(f"TT-Robotics did not start {what}",
-                   detail=f"It was started by {running.whose(first)}{since}"
-                          + (f"; it runs on chip {','.join(map(str, first.chips))}." if first.chips else "."),
-                   consequence="Nothing was stopped.",
-                   actions=([f"Ask {first.owner} before you stop it"] if other else [])
-                   + [f"Stop it anyway: {prog()} stop {name} --yes"])
+    owners = list(dict.fromkeys(r.owner for r in theirs if r.owner is not None and r.owner != running.me()))
+    asks = [f"Ask {o} before you stop {'it' if not others else 'them'}" for o in owners]
+
+    def since(r) -> str:
+        return f", {elapsed(r.uptime_s)} ago" if r.uptime_s is not None else ""
+
+    def where(r) -> str:
+        return f"; it runs on chip {','.join(map(str, r.chips))}." if r.chips else "."
+    if not others:
+        return Failure(f"TT-Robotics did not start {what}", detail=f"It was started by {running.whose(first)}{since(first)}{where(first)}",
+                       consequence="Nothing was stopped.", actions=asks + [f"Stop it anyway: {prog()} stop {name} --yes"])
+    bundle = first.bundle or first.target
+    why = (f"tt's tt-model was not found and tt model stop takes no --name, so {plan.shown} stops every instance of {bundle}."
+           if first.instance else
+           f"{what} is the unnamed instance of {bundle}: {plan.shown} stops every instance of it, and tt-model cannot "
+           "stop that one alone.")
+    lines = [why] + [f"{r.group or r.name}: started by " + (f"TT-Robotics{since(r)}" if r.started_by == "tt-robotics" else
+                                                             f"{running.whose(r)}{since(r)}, not by TT-Robotics") + where(r)
+                     for r in plan.stops if r is not first or r.started_by != "tt-robotics"]
+    return Failure(f"Stopping {what} also stops {', '.join(plan.also)}", detail="\n".join(lines),
+                   consequence="Nothing was stopped.", actions=asks + [f"{stop_question(plan)[:-1]}: {prog()} stop {name} --yes"])
+
+
+def stop_question(plan) -> str:
+    """What `stop` asks before it goes on: "Stop it anyway?", "Stop both?", "Stop all 3?"."""
+    n = len(plan.stops)
+    return "Stop it anyway?" if n == 1 else "Stop both?" if n == 2 else f"Stop all {n}?"
 
 
 def interactive() -> bool:
@@ -483,15 +505,16 @@ def interactive() -> bool:
     return sys.stdin.isatty() and sys.stderr.isatty()
 
 
-def confirm_stop(name: str, rows, *, json_out: bool) -> bool:
-    """True when `stop` may go on: TT-Robotics started it, or the person at the terminal says yes after reading whose
-    it is. Without a terminal (a script, the web UI's job) the refusal card, unless --yes was given."""
-    f = not_ours(name, rows)
+def confirm_stop(name: str, plan, *, json_out: bool) -> bool:
+    """True when `stop` may go on: it takes down only the model named and TT-Robotics started it, or the person at the
+    terminal says yes after reading what it takes down and whose each one is. Without a terminal (a script, the web
+    UI's job) the refusal card, unless --yes was given."""
+    f = not_ours(name, plan)
     if f is None:
         return True
     if not json_out and interactive():
         Ui().say(f"{f.cause}. {f.detail}", "warning")
-        if typer.confirm("Stop it anyway?", default=False, err=True):
+        if typer.confirm(stop_question(plan), default=False, err=True):
             return True
         Ui().say("Nothing was stopped.")
         return False
@@ -686,13 +709,17 @@ def register(app: typer.Typer) -> None:
         name: str = typer.Argument(None, metavar="[NAME]",
                                    help="A name from `status` (a model, or a co-host to stop all its members), a bundle id or an endpoint."),
         stack: str = typer.Option(None, "--stack", help="Stop what this stack started (a deployment file or a name from stacks/)."),
-        yes: bool = typer.Option(False, "--yes", "-y", help="Stop it without asking, also when TT-Robotics did not start it."),
+        yes: bool = typer.Option(False, "--yes", "-y", help="Stop it without asking, also when TT-Robotics did not start it or when "
+                                 "its stop takes other instances of its bundle along."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """Stop a served model: `tt model stop` for its container. A co-host stops with all its members.
 
-        A model this TT-Robotics home did not start (served with tt serve, by another user, or outside tt) is
-        stopped only after a yes: stop says whose it is and asks, or without a terminal refuses unless --yes.
+        A `serve --name` instance stops alone (`tt-model stop BUNDLE --name NAME`); the unnamed instance of a bundle
+        stops only with its other instances, and stop names them first. A model this TT-Robotics home did not start
+        (served with tt serve, by another user, or outside tt), or a stop that takes other models along, goes ahead
+        only after a yes: stop says what it stops and whose each one is, and asks, or without a terminal refuses
+        unless --yes.
         --stack FILE stops what `serve --stack FILE` started (`tt-model deploy down`), and nothing that was running
         before it."""
         from .. import _legacy
@@ -707,7 +734,7 @@ def register(app: typer.Typer) -> None:
         ui = Ui()
         try:
             rows = running.running(probe=False)
-            target, rows_ = _one_container(name, rows)
+            _, rows_ = _one_container(name, rows)
             if rows_[0].group and len(rows_) == 1 and len([r for r in rows if r.container == rows_[0].container]) > 1:
                 others = [r.name for r in rows if r.container == rows_[0].container and r.name != rows_[0].name]
                 raise Failure(f"{name} runs in the co-host {rows_[0].group} with {', '.join(others)}",
@@ -725,16 +752,19 @@ def register(app: typer.Typer) -> None:
             if json_out:
                 emit_json({"ok": False, "error": f.to_dict()})
             raise typer.Exit(f.code) from None
-        if not yes and not confirm_stop(name, rows_, json_out=json_out):
+        plan = running.stop_plan(rows_[0], rows)   # an instance alone (`--name`); the unnamed one takes the others along
+        if not yes and not confirm_stop(name, plan, json_out=json_out):
             raise typer.Exit(1)
-        argv = [running.tools.tt(), "model", "stop", target] + (["--json"] if json_out else [])
-        names = [r.name for r in rows_]
+        argv = plan.argv + (["--json"] if json_out and plan.by_tt else [])
+        names = [r.name for r in rows_] + [r.name for r in rows if r.container in {x.container for x in plan.stops[1:]}]
         if not json_out:
-            ui.note(f"Running: {shlex.join(['tt', *argv[1:]])}" + (f"  ({', '.join(names)})" if len(names) > 1 else ""))
+            ui.note(f"Running: {plan.shown}" + (f"  ({', '.join(names)})" if len(names) > 1 else ""))
             raise typer.Exit(subprocess.run(argv, check=False).returncode)
         proc = subprocess.run(argv, stdout=subprocess.PIPE, text=True, check=False)
         if proc.returncode != 0:
-            f = _tt_failure(proc.stdout, proc.returncode, argv)
+            f = _tt_failure(proc.stdout, proc.returncode, argv) if plan.by_tt else Failure(
+                f"tt-model did not stop {rows_[0].group or rows_[0].name}", detail=f"{plan.shown} exited {proc.returncode}",
+                actions=[f"Run it yourself: {plan.shown}"], code=proc.returncode)
             emit_json({"ok": False, "error": f.to_dict()})
             raise typer.Exit(proc.returncode)
         try:
@@ -742,7 +772,7 @@ def register(app: typer.Typer) -> None:
         except ValueError:
             payload = {"output": proc.stdout}
         emit_json({"ok": True, "name": rows_[0].group or rows_[0].name, "stopped": names, "container": rows_[0].container,
-                   "chips": rows_[0].chips, "command": shlex.join(["tt", *argv[1:-1]]), "tt": payload})
+                   "chips": rows_[0].chips, "command": plan.shown, "tt": payload})
 
     @app.command("logs", rich_help_panel=PANEL)
     def logs_(
