@@ -468,6 +468,17 @@ def test_cli_yes_downloads_and_serves(monkeypatch):
     assert [a[2] for a in pulls(box)] == [SPEECH, LLM] and "This run downloads about 98 GB" in res.stderr
 
 
+def test_cli_json_yes_without_a_terminal_comes_up_and_a_second_json_run_starts_nothing(monkeypatch):
+    """What e2e row 679.3 runs (stdin not a terminal): `demo up --json --yes`, then `demo up --json`."""
+    box = FakeBox().fresh(free_gb=400)
+    res = _cli(monkeypatch, box, ["--json", "--yes"])
+    assert res.exit_code == 0, res.stderr
+    assert json.loads(res.stdout)["started"] == ["vision", "speech", "llm"]
+    res = _cli(monkeypatch, box, ["--json"])
+    assert res.exit_code == 0, res.stderr
+    assert json.loads(res.stdout)["started"] == [] and "already running" in res.stderr
+
+
 def test_cli_no_at_the_question_is_a_clean_exit_with_the_pull_lines(monkeypatch):
     box = FakeBox().fresh(free_gb=400)
     res = _cli(monkeypatch, box, [], can_ask=True, answer="n\n")

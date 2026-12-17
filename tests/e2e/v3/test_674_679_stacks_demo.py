@@ -91,7 +91,7 @@ def test_demo_status_json_keeps_the_v2_shape(rec):
 @pytest.mark.owner
 def test_a_second_demo_up_starts_nothing(rec):
     before = qa3.docker_names()
-    r = qa3.run(["demo", "up", "--json"], rec=rec, timeout=1800)
+    r = qa3.run(["demo", "up", "--json", "--yes"], rec=rec, timeout=1800)   # no terminal: --yes answers the size question
     assert r.code == 0, r.text[-2000:]
     r = qa3.run(["demo", "up", "--json"], rec=rec, timeout=600)
     assert r.code == 0
