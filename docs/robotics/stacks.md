@@ -78,14 +78,15 @@ $ tt robotics serve --stack reference
    ✓ waiting for 3 instance(s) to be ready  3m 55s
      ✓ reference: 3 of 3 instance(s) ready
 NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME  GROUP
-hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     3m 57s  vision (reference)
-gaze     Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     3m 57s  vision (reference)
-rfdetr   RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     3m 57s  vision (reference)
-vggt     VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     3m 57s  vision (reference)
-whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     3m 57s  speech (reference)
-s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     3m 57s  speech (reference)
-music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     3m 57s  speech (reference)
-llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  3m 56s  (reference)
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     3m 57s  vision
+gaze     Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     3m 57s  vision
+rfdetr   RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     3m 57s  vision
+vggt     VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     3m 57s  vision
+whisper  Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     3m 57s  speech
+s2pro    S2 Pro                                    -           1      ready   http://127.0.0.1:21011     3m 57s  speech
+music3   MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     3m 57s  speech
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  3m 56s  -
+   Started by the reference stack: vision, speech, llm
 Stack reference: every instance answers (8 models; started: vision, speech, llm; reused: none)
    tt-model's output: ~/.tt-robotics/logs/stack-reference.log
 → Stop what this stack started: tt robotics stop --stack reference
@@ -136,10 +137,11 @@ With `--keep-going`, the instances that came up keep running and only the failed
 $ tt robotics status --stack policy-perception
 NAME            MODEL                    ROLE        CHIPS  HEALTH  ENDPOINT                UPTIME   GROUP
 xvla-base-p150  changh95/xvla-base-p150  policy      3      ready   http://127.0.0.1:20000  17m 41s  -
-hamer           HaMeR                    perception  0      ready   http://127.0.0.1:21000  7m 25s   vision (reference)
-gaze            Gaze-LLE                 perception  0      ready   http://127.0.0.1:21001  7m 25s   vision (reference)
-rfdetr          RF-DETR                  perception  0      ready   http://127.0.0.1:21002  7m 25s   vision (reference)
-vggt            VGGT-1B                  perception  0      ready   http://127.0.0.1:21003  7m 25s   vision (reference)
+hamer           HaMeR                    perception  0      ready   http://127.0.0.1:21000  7m 25s   vision
+gaze            Gaze-LLE                 perception  0      ready   http://127.0.0.1:21001  7m 25s   vision
+rfdetr          RF-DETR                  perception  0      ready   http://127.0.0.1:21002  7m 25s   vision
+vggt            VGGT-1B                  perception  0      ready   http://127.0.0.1:21003  7m 25s   vision
+   Started by the reference stack: vision
 ```
 
 The rows are the stack's instances that run, whoever started them (here the reference stack and a single serve).

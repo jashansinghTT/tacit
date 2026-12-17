@@ -153,8 +153,8 @@ def test_a_row_names_the_stack_that_started_its_container_and_no_other(box):
     assert by["hamer"].stack == "policy-perception" and by["hamer"].started_by == "tt-robotics"
     rec.write_text(json.dumps({"started": {"vision": {"container": "tt-model-cohost-vision-p150", "since": "earlier"}}}))
     assert running.running()[0].stack is None                         # a record of an older container with that name
-    out = _invoke("status").stdout
-    assert "(reference)" not in out and "(policy-perception)" not in out
+    res = _invoke("status")
+    assert "reference" not in res.stdout + res.stderr and "policy-perception" not in res.stdout + res.stderr
 
 
 def test_roles_are_the_same_with_or_without_a_catalog_copy(box, monkeypatch):
@@ -267,6 +267,26 @@ def test_status_says_why_a_row_is_not_ready(box):
     line = next(ln for ln in res.stdout.splitlines() if ln.startswith("xvla-base-p150"))
     assert " starting " in line and "xvla-base-p150: starting, not answering yet (connection refused)" in res.stderr
     assert "Free chips: none" in res.stderr and "Reference app:" in res.stderr
+
+
+def test_the_status_table_fits_the_terminal_and_a_file_gets_every_cell(box):
+    """Nate's QB2 test, finding 20: the table needed 113 columns and wrapped mid-word at 110 ("vision (r" /
+    "eference)"). On a terminal the widest columns give up width, cut with …; a file or a pipe gets every cell."""
+    whole = runner.invoke(app, ["status"], env={"COLUMNS": None}).stdout.splitlines()
+    assert max(map(len, whole)) > 110 and not any("…" in ln for ln in whole)
+    for cols in (110, 100):
+        lines = runner.invoke(app, ["status"], env={"COLUMNS": str(cols)}).stdout.splitlines()
+        assert max(map(len, lines)) <= cols, cols
+        assert [ln.split()[0] for ln in lines] == [ln.split()[0] for ln in whole]      # every row, one line each
+        llm = next(ln for ln in lines if ln.startswith("llm "))
+        assert "gpt-oss-20b" in llm and "http://127.0.0.1:21020/v1" in llm and llm.rstrip().endswith(" -")
+        assert any(ln.rstrip().endswith(" vision") for ln in lines)                  # GROUP whole: MODEL gave first
+    res = runner.invoke(app, ["status"], env={"COLUMNS": "110"})
+    assert "Started by the reference stack: vision, speech, llm" in res.stderr       # the stack, under the table
+    from tt_robotics.cli.run import cut
+    assert cut("jashansinghTT/gpt-oss-20b-blackhole-fast", 30) == "gpt-oss-20b-blackhole-fast"
+    assert cut("jashansinghTT/gpt-oss-20b-blackhole-fast", 20) == "gpt-oss-20b-blackho…"
+    assert cut("Whisper large-v3", 10) == "Whisper l…" and cut("llm", 10) == "llm"
 
 
 def test_nothing_serving_says_how_to_serve(box):

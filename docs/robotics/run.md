@@ -9,21 +9,26 @@ the reference app's models on chips 0-2.
 $ tt robotics status
 NAME            MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
 xvla-base-p150  changh95/xvla-base-p150                   policy      3      ready   http://127.0.0.1:20000     16m 33s  -
-hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     6m 17s   vision (reference)
-gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     6m 17s   vision (reference)
-rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     6m 17s   vision (reference)
-vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     6m 17s   vision (reference)
-whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     15m 44s  speech (reference)
-s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     15m 44s  speech (reference)
-music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     15m 44s  speech (reference)
-llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  6m 17s   (reference)
+hamer           HaMeR                                     perception  0      ready   http://127.0.0.1:21000     6m 17s   vision
+gaze            Gaze-LLE                                  perception  0      ready   http://127.0.0.1:21001     6m 17s   vision
+rfdetr          RF-DETR                                   perception  0      ready   http://127.0.0.1:21002     6m 17s   vision
+vggt            VGGT-1B                                   perception  0      ready   http://127.0.0.1:21003     6m 17s   vision
+whisper         Whisper large-v3                          perception  1      ready   http://127.0.0.1:21010     15m 44s  speech
+s2pro           S2 Pro                                    -           1      ready   http://127.0.0.1:21011     15m 44s  speech
+music3          MiniMax Music 3                           -           1      ready   http://127.0.0.1:21012     15m 44s  speech
+llm             jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  6m 17s   -
+   Started by the reference stack: vision, speech, llm
    Reference app: not running (tt robotics ui starts it)
    Free chips: none
 ```
 
 One row per model. Several models that share one process on one chip (a **co-host**, such as the vision co-host on
-chip 0) each get their own row with their own endpoint, and GROUP names the co-host (and, in brackets, the stack that
-started it). **HEALTH** is probed as you run the command:
+chip 0) each get their own row with their own endpoint, and GROUP names the co-host. A line under the table names the
+stack that started a model (`Started by the reference stack: vision, speech, llm`): the reference app's `demo up`, or
+`serve --stack`, in this TT-Robotics home, for that very container. A model served on its own belongs to no stack, even
+when its container has the name a stack would give it. On a terminal narrower than the table, MODEL and then GROUP give
+up width (cut with …, a bundle id first without its owner) so that no row wraps; in a file or a pipe every cell is
+whole. **HEALTH** is probed as you run the command:
 
 | Health | Means |
 |---|---|
@@ -102,9 +107,10 @@ stopping tt-model-xvla-base-p150-default…
   ✓ stopped 1 container(s)
 $ tt robotics status
 NAME     MODEL                                     ROLE        CHIPS  HEALTH  ENDPOINT                   UPTIME   GROUP
-hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     39m 55s  vision (reference)
+hamer    HaMeR                                     perception  0      ready   http://127.0.0.1:21000     39m 55s  vision
 …
-llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  39m 55s  (reference)
+llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   http://127.0.0.1:21020/v1  39m 55s  -
+   Started by the reference stack: vision, speech, llm
    Reference app: not running (tt robotics ui starts it)
    Free chips: 3
 ```

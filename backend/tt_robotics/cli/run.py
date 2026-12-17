@@ -33,6 +33,40 @@ JOB_ID = re.compile(r"^job_[0-9a-z]+$")
 CONTRACT_STYLE = {"yes": "green", "adapter": "yellow", "no": "red", "unknown": "dim", "-": "dim"}
 
 
+def table_width() -> int | None:
+    """How wide a table may be: the terminal's width when stdout is one (`COLUMNS` when set otherwise); None when the
+    table goes to a file or a pipe, which gets every cell whole."""
+    if sys.stdout.isatty():
+        import shutil
+        return shutil.get_terminal_size().columns
+    cols = os.environ.get("COLUMNS", "")
+    return int(cols) if cols.isdigit() else None
+
+
+def fit(head: list[str], cells: list[list[str]], shrink: list[tuple[int, int]], width: int | None) -> list[int]:
+    """Column widths for a fixed-width table (two spaces between columns): each column as wide as its widest cell, and
+    when that is wider than `width`, the columns in `shrink` ((column, narrowest)) give up width in that order, so a
+    row never wraps on the terminal mid-word (Nate's QB2 test, finding 20: `status` needed 113 columns)."""
+    widths = [max([len(h)] + [len(c[i]) for c in cells]) for i, h in enumerate(head)]
+    over = (sum(widths) + 2 * (len(widths) - 1) - width) if width else 0
+    for i, least in shrink:
+        if over <= 0:
+            break
+        give = min(over, widths[i] - max(len(head[i]), least))
+        if give > 0:
+            widths[i] -= give
+            over -= give
+    return widths
+
+
+def cut(text: str, w: int) -> str:
+    """`text` in at most `w` characters: a bundle id first without its owner (`gpt-oss-20b-blackhole-fast`), then
+    anything cut with …."""
+    if len(text) > w and "/" in text and " " not in text:
+        text = text.split("/", 1)[1]
+    return text if len(text) <= w else text[:max(w - 1, 0)] + "…"
+
+
 def print_listing(listing, show_runs_here: bool) -> None:
     """The rows as a fixed-width table on stdout; verified and unverified bundles look different."""
     from rich.console import Console
@@ -48,11 +82,12 @@ def print_listing(listing, show_runs_here: bool) -> None:
         if show_runs_here:
             cells.append(({True: "yes", False: "no", None: "?"}[m.runs_here], ""))
         rows.append(cells)
-    widths = [max([len(h)] + [len(r[i][0]) for r in rows]) for i, h in enumerate(head)]
+    widths = fit(head, [[c[0] for c in r] for r in rows], [(1, 8), (3, 8)], table_width())   # MODEL is what serve takes
     con.print(Text("  ".join(h.ljust(w) for h, w in zip(head, widths)).rstrip(), style="bold"))
     for r in rows:
         line = Text()
         for i, ((text, style), w) in enumerate(zip(r, widths)):
+            text = cut(text, w)
             line.append(text.ljust(w) if i < len(r) - 1 else text, style=style)
             if i < len(r) - 1:
                 line.append("  ")
@@ -254,20 +289,26 @@ def print_rows(rows: list[dict]) -> None:
     if rows:
         head = ["NAME", "MODEL", "ROLE", "CHIPS", "HEALTH", "ENDPOINT", "UPTIME", "GROUP"]
         cells = [[r["name"], r["model"], r["role"] or "-", ",".join(map(str, r["chips"])) or "-", r["health"], r["endpoint"],
-                  elapsed(r["uptime_s"]) if r["uptime_s"] is not None else "-",
-                  " ".join(x for x in (r["group"], f"({r['stack']})" if r["stack"] else "") if x) or "-"] for r in rows]
-        widths = [max([len(h)] + [len(c[i]) for c in cells]) for i, h in enumerate(head)]
+                  elapsed(r["uptime_s"]) if r["uptime_s"] is not None else "-", r["group"] or "-"] for r in rows]
+        widths = fit(head, cells, [(1, 10), (7, 6)], table_width())   # MODEL, then GROUP; never NAME, which logs/stop take
         con.print(Text("  ".join(h.ljust(w) for h, w in zip(head, widths)).rstrip(), style="bold"))
         for c in cells:
             line = Text()
             for i, (text, w) in enumerate(zip(c, widths)):
-                line.append(text.ljust(w) if i < len(c) - 1 else text, style=HEALTH_STYLE.get(text, "") if i == 4 else "")
+                shown = cut(text, w)
+                line.append(shown.ljust(w) if i < len(c) - 1 else shown, style=HEALTH_STYLE.get(text, "") if i == 4 else "")
                 if i < len(c) - 1:
                     line.append("  ")
             con.print(line)
         for r in rows:
             if r["health"] != "ready":
                 ui.note(f"{r['name']}: {r['health']}, {r['why']}")
+        stacks: dict[str, list[str]] = {}   # under the table, not in a column: the table stays narrow
+        for r in rows:
+            if r["stack"] and (r["group"] or r["name"]) not in stacks.setdefault(r["stack"], []):
+                stacks[r["stack"]].append(r["group"] or r["name"])
+        for name, started in stacks.items():
+            ui.note(f"Started by the {name} stack: {', '.join(started)}")
 
 
 def _stack_failure(e, name: str, *, keep_going: bool = False, verb: str = "serve") -> Failure:
