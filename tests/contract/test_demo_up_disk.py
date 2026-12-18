@@ -441,8 +441,17 @@ def test_ctrl_c_while_pulling_serves_nothing_and_says_how_to_go_on():
 
 
 # --------------------------------------------------------------------------------------------- the command
+#: What tt's catalog verifies of the reference stack, as it did on the QB2 (backend/tests/fixtures/tt-model-list-p300x2.json):
+#: the LLM and GR00T, not the speech co-host. The vision co-host is built here, so the catalog is not asked about it.
+VERIFIED = {LLM.lower(), "changh95/gr00t-n1.7-3b-p150"}
+
+
 def _cli(monkeypatch, box: FakeBox, args: list[str], *, can_ask: bool = False, answer: str = ""):
     from tt_robotics import steps
+    from tt_robotics.robotics import catalog
+    # demo up's unverified-bundle question reads tt's catalog (`tt model list`): this one, never the box's tt, so the
+    # answers are the same with or without a tt installed (e2e-new-3)
+    monkeypatch.setattr(catalog, "verified_ids", lambda: set(VERIFIED))
     monkeypatch.setattr(board, "Box", lambda: box)
     monkeypatch.setattr(steps, "setup_state", lambda: {"done": True, "summary": ""})
     monkeypatch.setattr(stack_cli, "_can_ask", lambda: can_ask)

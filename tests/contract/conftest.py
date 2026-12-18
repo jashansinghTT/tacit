@@ -33,6 +33,23 @@ def _no_real_chips(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_tt(monkeypatch, tmp_path):
+    """No contract test runs a `tt`: what tt would say is stubbed where it is read. TT_ROBOTICS_TT names a stand-in that
+    notes its arguments and fails, so a test that reaches it fails here, on every box, instead of passing or failing
+    with whatever tt the box has installed (e2e-new-3: two demo up tests read the real tt's catalog). A test that needs
+    a tt sets its own TT_ROBOTICS_TT."""
+    calls = tmp_path / "tt-calls.txt"
+    tt = tmp_path / "no-tt" / "tt"
+    tt.parent.mkdir()
+    tt.write_text(f'#!/bin/sh\necho "tt $*" >> "{calls}"\necho "a contract test ran tt" >&2\nexit 97\n')
+    tt.chmod(0o755)
+    monkeypatch.setenv("TT_ROBOTICS_TT", str(tt))
+    yield
+    if calls.exists():
+        pytest.fail(f"this test ran tt (stub what it reads instead): {calls.read_text().strip()}", pytrace=False)
+
+
+@pytest.fixture(autouse=True)
 def _clean_run_dir():
     shutil.rmtree(config.RUN_DIR, ignore_errors=True)
     yield
