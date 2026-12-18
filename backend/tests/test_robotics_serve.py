@@ -168,6 +168,59 @@ def test_json_is_one_result_built_from_tt_s_ready_payload(tt, monkeypatch):
     assert tt.serve_calls[-1] == ["serve", GR00T, "--device-id", "3"]       # tt without --json: it shows its progress
 
 
+@pytest.mark.parametrize("flags", [[], ["--json"]], ids=["at a terminal", "--json (a serve job)"])
+def test_the_container_a_serve_starts_is_ours_while_tt_still_runs(tt, monkeypatch, tmp_path, flags):
+    """Robotics e2e run, 2026-12-17 (e2e-new-5 c, evidence 12): `status --json` in a second shell, while TT-Robotics'
+    own serve of X-VLA booted, said "started_by": "tt": the serve recorded its container only once tt returned, so
+    for the whole boot status (and stop) took it for a model served with tt serve. The serve records it as soon as
+    docker shows it. Here tt boots until it sees the container in the record (at most 5 s), and says whether it did."""
+    served, seen = config.RUN_DIR / "served.json", tmp_path / "seen"
+    served.unlink(missing_ok=True)
+    exe = tmp_path / "tt-booting"
+    exe.write_text(f"""#!{sys.executable}
+import json, sys, time
+if sys.argv[1:3] == ["model", "list"]:                 # the catalog, read after the serve for the next steps
+    print(open({str(FIXTURE)!r}).read()); sys.exit(0)
+if sys.argv[1:2] != ["serve"]:                         # `model ps` after the serve: not this test's
+    sys.exit(1)
+for _ in range(100):
+    try:
+        if "tt-model-xvla-base-p150-default" in json.load(open({str(served)!r})):
+            open({str(seen)!r}, "w").write("noted while tt ran")
+            break
+    except (OSError, ValueError):
+        pass
+    time.sleep(0.05)
+""")
+    exe.chmod(0o755)
+    monkeypatch.setenv("TT_ROBOTICS_TT", str(exe))
+    monkeypatch.setattr(serving, "NOTE_EVERY_S", 0.05)
+    looks = []
+
+    def docker(model, container=None):           # nothing before the serve; then the container tt-model started
+        looks.append(model)
+        return None if len(looks) == 1 else board.Container(name="tt-model-xvla-base-p150-default", running=True,
+                                                            chips=[0], started_at="2026-12-17T23:44:40.1Z")
+    monkeypatch.setattr(serving, "running_container", docker)
+    try:
+        res = _invoke("serve", "changh95/xvla-base-p150", *flags)
+        assert seen.exists(), res.stderr                                    # recorded during the boot, not after it
+        assert ("tt-model-xvla-base-p150-default", "2026-12-17T23:44:40.1Z") in serving.served_here()
+    finally:
+        served.unlink(missing_ok=True)
+
+
+def test_a_dry_run_does_not_look_for_a_container_to_record(tt, monkeypatch):
+    """A dry run starts nothing: a container docker shows meanwhile is not recorded as this serve's."""
+    monkeypatch.setattr(serving, "NOTE_EVERY_S", 0.01)
+    monkeypatch.setattr(serving, "running_container", lambda model, container=None: board.Container(
+        name="tt-model-x", running=True, chips=[3], started_at="2026-12-17T23:44:40.1Z"))
+    (config.RUN_DIR / "served.json").unlink(missing_ok=True)
+    tt.serves(sleep=0.2)
+    assert _invoke("serve", GR00T, "--dry-run").exit_code == 0
+    assert serving.served_here() == set()
+
+
 def test_json_passes_tt_s_progress_on_as_it_comes(tt, monkeypatch):
     """A serve job's log is this command's stderr: tt's boot progress must be in it, not only the end."""
     monkeypatch.setattr(serving, "running_container", lambda model, container=None: None)

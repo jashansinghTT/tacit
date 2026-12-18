@@ -119,10 +119,11 @@ llm      jashansinghTT/gpt-oss-20b-blackhole-fast  -           2      ready   ht
    Free chips: 3
 ```
 
-`stop` stops at once what this TT-Robotics home started: a `serve` (also one you stopped watching with Ctrl-C, or
-that was not ready in time, while its container keeps starting), a `serve --stack`, the reference app's
-`demo up`. Anything else (a model served with `tt serve`, another user's model, a container outside tt) it stops only
-after a yes, and it says whose it is first; tt-model runs a model as the user who served it, which is how `stop` knows:
+`stop` stops at once what this TT-Robotics home started: a `serve` (from the moment docker shows its container, so
+also while it still boots, and one you stopped watching with Ctrl-C, or that was not ready in time, while its
+container keeps starting), a `serve --stack`, the reference app's `demo up`. Anything else (a model served with
+`tt serve`, another user's model, a container outside tt) it stops only after a yes, and it says whose it is first;
+tt-model runs a model as the user who served it, which is how `stop` knows:
 
 ```console
 $ tt robotics stop xvla-base-p150

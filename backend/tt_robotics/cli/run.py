@@ -12,6 +12,7 @@ job's log instead: every job, the reference app's and the ones the web UI runs f
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -251,9 +252,11 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
         from ..robotics import serving
         before = serving.running_container(model)
         ui.note(f"Running: {shown}")
+        starts = not dry_run and "--print" not in argv
         old = signal.signal(signal.SIGINT, signal.SIG_IGN)   # Ctrl-C is tt's to handle (it stops watching, not the model)
         try:
-            code = subprocess.run(argv, check=False).returncode
+            with serving.noting_serve(model, before) if starts else contextlib.nullcontext():   # ours while it boots
+                code = subprocess.run(argv, check=False).returncode
         finally:
             signal.signal(signal.SIGINT, old)
             if not dry_run and "--print" not in argv:
@@ -286,7 +289,8 @@ def serve_model(ctx: typer.Context, argv: list[str], model: str, *, json_out: bo
     from ..robotics import serving
     before = serving.running_container(model)
     try:
-        code, out, said = _run_streaming(human)
+        with serving.noting_serve(model, before):   # ours while it boots, for status and stop in another shell
+            code, out, said = _run_streaming(human)
     finally:
         _downloaded()
     try:

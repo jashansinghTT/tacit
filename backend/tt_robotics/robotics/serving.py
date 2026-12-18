@@ -10,6 +10,10 @@ steps for a robot policy.
 """
 from __future__ import annotations
 
+import contextlib
+import threading
+from collections.abc import Iterator
+
 from . import catalog, tools
 
 #: `tt serve`'s flags that TT-Robotics names in its own help, in the order they are passed on.
@@ -44,6 +48,8 @@ def serve_argv(model: str, *, device_id: int | None = None, port: int | None = N
 
 
 SERVED_KEEP = 50   # records of `serve` kept per home (a stale one matches nothing: it names a container start time)
+NOTE_EVERY_S = 2.0   # while `tt serve` runs, how often to look for the container it starts
+_NOTE_LOCK = threading.Lock()
 
 
 def _served_file():
@@ -64,6 +70,11 @@ def served_here() -> set[tuple[str, str]]:
 
 def note_served(container, model: str) -> None:
     """Record that this home's `serve` started `container` (a board.Container) for `model`."""
+    with _NOTE_LOCK:     # a serve notes its container while tt runs (noting_serve) and again when it returns
+        _note_served(container, model)
+
+
+def _note_served(container, model: str) -> None:
     import json as _json
     import time
     p = _served_file()
@@ -81,6 +92,33 @@ def note_served(container, model: str) -> None:
         tmp.replace(p)
     except OSError:
         pass   # a read-only home: the model serves; stop just asks before stopping it
+
+
+@contextlib.contextmanager
+def noting_serve(model: str, before) -> Iterator[None]:
+    """While `tt serve MODEL` runs: record the container it starts (one docker did not show as `before`) as this home's
+    as soon as docker shows it, so `status` and `stop` in another shell say TT-Robotics started it while it boots, not
+    only once tt returns. It said "started_by": "tt" for the whole boot of TT-Robotics' own serve, and `stop` would
+    have asked as for someone else's model (robotics e2e run, e2e-new-5 c). The serve notes it again when tt returns."""
+    done = threading.Event()
+
+    def watch() -> None:
+        while not done.wait(NOTE_EVERY_S):
+            try:
+                c = running_container(model)
+            except Exception:  # noqa: BLE001 - docker unreadable for a moment: look again, never end the serve
+                c = None
+            if c is not None and (before is None or c.started_at != before.started_at):
+                note_served(c, model)
+                return
+
+    t = threading.Thread(target=watch, name="tt-robotics-note-serve", daemon=True)
+    t.start()
+    try:
+        yield
+    finally:
+        done.set()
+        t.join(timeout=NOTE_EVERY_S + 30)   # a docker call in flight finishes (docker inspect's own timeout is 20 s)
 
 
 def role_of(model: str) -> str | None:
