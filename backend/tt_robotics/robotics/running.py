@@ -29,7 +29,7 @@ from pathlib import Path
 
 import httpx
 
-from .. import commands, config
+from .. import atomic, commands, config
 from . import catalog, tools
 
 BUSY_GRACE_S = 120.0
@@ -132,9 +132,7 @@ def _write_seen(seen: dict) -> None:
     p = _health_file()
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = p.with_suffix(".part")
-        tmp.write_text(json.dumps(seen, indent=1))
-        tmp.replace(p)
+        atomic.write(p, json.dumps(seen, indent=1))
     except OSError:
         pass   # a read-only home: health still works, busy/down just do not carry over
 
