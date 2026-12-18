@@ -131,9 +131,10 @@ Stop it anyway? [y/N]: n
 Nothing was stopped.
 ```
 
-Without a terminal (a script, a job) it refuses with that card and exits 1; `--yes` stops it without asking. `status
---json` has each model's `started_by` (`tt-robotics`, `tt`, `other`) and `owner` (the login its container runs as).
-The web UI's Stop dialog says the same before you confirm.
+A no is exit 0, as at every question `tt robotics` and tt ask: declining is not a failure. Without a terminal (a
+script, a job) it refuses with that card and exits 1; `--yes` stops it without asking. `status --json` has each
+model's `started_by` (`tt-robotics`, `tt`, `other`) and `owner` (the login its container runs as). The web UI's Stop
+dialog says the same before you confirm.
 
 A bundle served more than once is stopped one instance at a time where tt-model can: an instance served with
 `--name` stops alone (`tt-model stop BUNDLE --name NAME`, with tt's tt-model, as `tt model stop` takes no `--name`).

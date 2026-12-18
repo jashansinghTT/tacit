@@ -635,8 +635,9 @@ def interactive() -> bool:
 
 def confirm_stop(name: str, plan, *, json_out: bool) -> bool:
     """True when `stop` may go on: it takes down only the model named and TT-Robotics started it, or the person at the
-    terminal says yes after reading what it takes down and whose each one is. Without a terminal (a script, the web
-    UI's job) the refusal card, unless --yes was given."""
+    terminal says yes after reading what it takes down and whose each one is. A no ends the command with exit 0, as a
+    no does at every question TT-Robotics and tt ask (`demo up`, `serve`): declining is not a failure. Without a
+    terminal (a script, the web UI's job) the refusal card and False, unless --yes was given."""
     f = not_ours(name, plan)
     if f is None:
         return True
@@ -649,7 +650,7 @@ def confirm_stop(name: str, plan, *, json_out: bool) -> bool:
         if typer.confirm(stop_question(plan), default=False, err=True):
             return True
         Ui().say("Nothing was stopped.")
-        return False
+        raise typer.Exit(0)    # it exited 1 here, while a no at demo up's questions exits 0 (e2e-new-5 d)
     Ui().card(f)
     if json_out:
         emit_json({"ok": False, "error": f.to_dict()})

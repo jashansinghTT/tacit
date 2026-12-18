@@ -429,7 +429,8 @@ def test_stop_asks_at_a_terminal_and_stops_on_yes(box, monkeypatch):
     from tt_robotics.cli import run
     monkeypatch.setattr(run, "interactive", lambda: True)
     res = runner.invoke(app, ["stop", "xvla-base-p150"], input="n\n", env={"COLUMNS": "200"})
-    assert res.exit_code == 1 and "Stop it anyway?" in res.stderr and "Nothing was stopped." in res.stderr
+    # a no is not a failure: exit 0, as at demo up's questions and tt's (robotics e2e run, e2e-new-5 d: it was 1)
+    assert res.exit_code == 0 and "Stop it anyway?" in res.stderr and "Nothing was stopped." in res.stderr
     assert box.calls[-1][:2] != ["model", "stop"]
     res = runner.invoke(app, ["stop", "xvla-base-p150"], input="y\n", env={"COLUMNS": "200"})
     assert res.exit_code == 0 and box.calls[-1] == ["model", "stop", XVLA]
@@ -546,7 +547,7 @@ def test_stopping_the_unnamed_instance_says_which_instances_go_with_it_and_asks(
         assert [a["label"] for a in err["actions"]] == [f"Stop both: tt-robotics stop {name} --yes"]
     monkeypatch.setattr(run, "interactive", lambda: True)
     res = runner.invoke(app, ["stop", "xvla-base-p150"], input="n\n", env={"COLUMNS": "200"})
-    assert res.exit_code == 1 and "Stop both?" in res.stderr and "Nothing was stopped." in res.stderr
+    assert res.exit_code == 0 and "Stop both?" in res.stderr and "Nothing was stopped." in res.stderr
     assert box.calls[-1][:2] != ["model", "stop"]
     res = runner.invoke(app, ["stop", "xvla-base-p150"], input="y\n", env={"COLUMNS": "200"})
     assert res.exit_code == 0 and box.calls[-1] == ["model", "stop", XVLA]

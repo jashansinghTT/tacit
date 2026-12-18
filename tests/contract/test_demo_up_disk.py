@@ -513,6 +513,16 @@ def test_cli_no_at_the_question_is_a_clean_exit_with_the_pull_lines(monkeypatch)
     assert box.runs == []
 
 
+def test_cli_no_at_the_unverified_bundle_question_is_a_clean_exit_too(monkeypatch):
+    """A no at either of demo up's questions is exit 0 and starts nothing: declining is not a failure, as at `stop`'s
+    question and tt's own (robotics e2e run, e2e-new-5 d)."""
+    box = FakeBox().fresh(free_gb=400)
+    res = _cli(monkeypatch, box, [], can_ask=True, answer="n\n")
+    assert res.exit_code == 0, res.stderr
+    assert "Serve this unverified bundle? [y/N]" in res.stderr and "Nothing was served." in res.stderr
+    assert "Download about" not in res.stderr and box.runs == []
+
+
 def test_cli_too_little_disk_exits_1_even_with_yes(monkeypatch):
     res = _cli(monkeypatch, FakeBox().fresh(free_gb=100), ["--yes"])
     assert res.exit_code == 1 and "Not enough disk space for the reference stack" in res.stderr
