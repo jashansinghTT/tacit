@@ -143,8 +143,8 @@ each one it would take along, and whose it is, and asks first, even when TT-Robo
 
 ```console
 $ tt robotics stop xvla-base-p150
-Stopping xvla-base-p150 also stops rf-e2e-other. xvla-base-p150 is the unnamed instance of changh95/xvla-base-p150: tt
-model stop changh95/xvla-base-p150 stops every instance of it, and tt-model cannot stop that one alone.
+Stopping xvla-base-p150 also stops rf-e2e-other. xvla-base-p150 is the unnamed instance of changh95/xvla-base-p150:
+  tt model stop changh95/xvla-base-p150 stops every instance of it, and tt-model cannot stop that one alone.
 rf-e2e-other: started by alice, with tt serve, 26.0s ago, not by TT-Robotics; it runs on chip 1.
 Stop both? [y/N]: n
 Nothing was stopped.

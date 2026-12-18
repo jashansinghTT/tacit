@@ -683,3 +683,74 @@ def test_api_stop_asks_before_taking_other_instances_along(api, box, monkeypatch
     r = api.post("/api/robotics/stop", json={"name": "rf-e2e-other"})          # not ours, and alone
     assert r.status_code == 409 and r.json()["error"]["detail"]["also"] == []
     assert r.json()["error"]["message"].startswith("TT-Robotics did not start rf-e2e-other: It was started by you")
+
+
+def _paragraphs(lines: list[str]) -> list[str]:
+    """Printed lines read back as paragraphs: a line hung two spaces in continues the one before."""
+    out: list[str] = []
+    for ln in lines:
+        if out and ln.startswith("  ") and ln[2] != " ":
+            out[-1] += " " + ln.strip()
+        else:
+            out.append(ln)
+    return out
+
+
+@pytest.mark.parametrize("cols", [120, 110, 80])
+def test_stop_s_questions_wrap_between_words_and_never_split_the_stop_command(box, monkeypatch, cols):
+    """Robotics e2e run, 2026-12-17 (e2e-new-6, evidence 28, 29, 38): the question before a stop that takes another
+    instance along was printed as one line wider than the terminal, which broke it mid-word: at 120 columns
+    "tt m|odel stop", at 110 "xvla-base-|p150" and "alon|e.". Each of its paragraphs is wrapped like a card's text: no
+    line wider than the terminal, the later lines hung two spaces in, the stop command whole on one line, and read back
+    the same words. The question before stopping a model TT-Robotics did not start is wrapped the same way."""
+    from tt_robotics.cli import run
+    who = _ours_and_theirs(box, monkeypatch)
+    monkeypatch.setattr(run, "interactive", lambda: True)
+    cmd = f"tt model stop {XVLA}"
+    for name, question, said in (
+            ("xvla-base-p150", "Stop both?",
+             [(f"Stopping xvla-base-p150 also stops rf-e2e-other. xvla-base-p150 is the unnamed instance of {XVLA}: {cmd} "
+               "stops every instance of it, and tt-model cannot stop that one alone."),
+              f"rf-e2e-other: started by {who}, not by TT-Robotics; it runs on chip 1."]),
+            ("http://127.0.0.1:20011", "Stop it anyway?",
+             [f"TT-Robotics did not start rf-e2e-other. It was started by {who}; it runs on chip 1."])):
+        res = runner.invoke(app, ["stop", name], input="n\n", env={"COLUMNS": str(cols)})
+        lines = res.stderr.splitlines()
+        asked = lines[:next(i for i, ln in enumerate(lines) if ln.startswith(question))]
+        assert [ln for ln in asked if len(ln) > cols] == [], name
+        assert _paragraphs(asked) == said, name
+        if question == "Stop both?":
+            assert len(asked) > len(said), "the long paragraph is wrapped"
+            assert any(cmd in ln for ln in asked), "the stop command is whole on one line"
+
+
+@pytest.mark.parametrize("cols", [110, 80])
+def test_status_notes_wrap_between_words_and_never_split_a_command(box, monkeypatch, capsys, cols):
+    """e2e-new-6 (integration note 2b): the notes under status's table were printed as one line each, so a long one,
+    another home's app with the command that replaces it, a row's why, a chip's holder, was broken by the terminal
+    mid-word. They wrap like the other notes: no line wider than the terminal, the later lines hung under the text,
+    the same words read back, and `tt-robotics ui --replace` whole on one line."""
+    from tt_robotics.cli import run
+    from tt_robotics.cli.ui import tilde
+    monkeypatch.setenv("COLUMNS", str(cols))
+    replace = "`tt-robotics ui --replace`"
+    out = {"models": [], "free_chips": [0, 1],
+           "app": {"running": True, "url": "http://127.0.0.1:8710", "version": "2.0.0b2", "home": "/home/maria/.tacit",
+                   "this_home": False, "command": "tt-robotics ui --replace"},
+           "held": [{"chip": 2, "kind": "claim", "by": "tt-robotics train g1-walk (run_1) (a TT-Robotics run, pid 4242), "
+                                                       "started by maria 2h 10m ago from /home/maria/.tacit"}]}
+    run.print_status(out)
+    lines = capsys.readouterr().err.splitlines()
+    assert [ln for ln in lines if len(ln) > cols] == []
+    notes: list[str] = []
+    for ln in lines:
+        if ln.startswith("   ") and ln[3] != " " and notes and not ln.startswith(("   Reference", "   Free", "   Chip")):
+            notes[-1] += " " + ln.strip()
+        elif ln.startswith("   "):
+            notes.append(ln.strip())
+    app_note = next(n for n in notes if n.startswith("Reference app:"))
+    assert app_note == ("Reference app: running at http://127.0.0.1:8710: TT-Robotics 2.0.0b2 from /home/maria/.tacit, "
+                        f"not this home's ({tilde(config.HOME)}); {replace} replaces it")
+    assert any(replace in ln for ln in lines) and len(lines) > len(notes)
+    assert notes[-1] == ("Chip 2: held by tt-robotics train g1-walk (run_1) (a TT-Robotics run, pid 4242), started by "
+                         "maria 2h 10m ago from /home/maria/.tacit")

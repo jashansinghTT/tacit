@@ -337,15 +337,19 @@ def print_status(out: dict) -> None:
         ui.say(f"→ Serve a model: {prog()} serve MODEL ({prog()} list shows them)")
     else:
         print_rows(out["models"])
+    # the notes wrap between words at the terminal's width, a command in them never split (as one line wider than the
+    # terminal, it broke them mid-word, e2e-new-6)
     a = out["app"]
     if a["running"] and not a.get("this_home", True):
         from .. import stack
-        ui.note(f"Reference app: running at {a['url']}: {stack.not_this_home(a)}")
+        ui.note(f"Reference app: running at {a['url']}: {stack.not_this_home(a)}", wrap=True,
+                keep=(f"`{stack.replace_hint()}`",))
     else:
-        ui.note(f"Reference app: running at {a['url']}" if a["running"] else f"Reference app: not running ({a['command']} starts it)")
-    ui.note(f"Free chips: {', '.join(map(str, out['free_chips']))}" if out["free_chips"] else "Free chips: none")
+        ui.note(f"Reference app: running at {a['url']}" if a["running"] else f"Reference app: not running ({a['command']} starts it)",
+                wrap=True, keep=(a["command"],))
+    ui.note(f"Free chips: {', '.join(map(str, out['free_chips']))}" if out["free_chips"] else "Free chips: none", wrap=True)
     for h in out.get("held", []):
-        ui.note(f"Chip {h['chip']}: held by {h['by']}")
+        ui.note(f"Chip {h['chip']}: held by {h['by']}", wrap=True)
 
 
 def print_rows(rows: list[dict]) -> None:
@@ -369,13 +373,13 @@ def print_rows(rows: list[dict]) -> None:
             con.print(line)
         for r in rows:
             if r["health"] != "ready":
-                ui.note(f"{r['name']}: {r['health']}, {r['why']}")
+                ui.note(f"{r['name']}: {r['health']}, {r['why']}", wrap=True)
         stacks: dict[str, list[str]] = {}   # under the table, not in a column: the table stays narrow
         for r in rows:
             if r["stack"] and (r["group"] or r["name"]) not in stacks.setdefault(r["stack"], []):
                 stacks[r["stack"]].append(r["group"] or r["name"])
         for name, started in stacks.items():
-            ui.note(f"Started by the {name} stack: {', '.join(started)}")
+            ui.note(f"Started by the {name} stack: {', '.join(started)}", wrap=True)
 
 
 def _stack_failure(e, name: str, *, keep_going: bool = False, verb: str = "serve") -> Failure:
@@ -579,7 +583,8 @@ def stack_status(name: str, *, json_out: bool) -> int:
     print_rows([r.to_dict() for r in rows])
     for s in states:
         if s["state"] != "running":
-            ui.note(f"{s['name']}: {s['state']}" + (f", {s['why']}" if s["why"] else f" ({prog()} serve --stack {name} starts it)"))
+            ui.note(f"{s['name']}: {s['state']}" + (f", {s['why']}" if s["why"] else f" ({prog()} serve --stack {name} starts it)"),
+                    wrap=True, keep=(f"{prog()} serve --stack {name}",))
     return 0
 
 
@@ -636,7 +641,11 @@ def confirm_stop(name: str, plan, *, json_out: bool) -> bool:
     if f is None:
         return True
     if not json_out and interactive():
-        Ui().say(f"{f.cause}. {f.detail}", "warning")
+        ui = Ui()
+        # one paragraph per line of the card's detail, each wrapped between words at the terminal's width, the stop
+        # command never split (printed as one line, the terminal broke it mid-word: "tt m|odel stop", e2e-new-6)
+        for para in f"{f.cause}. {f.detail}".splitlines():
+            ui.say(para, "warning", wrap=True, keep=(plan.shown,))
         if typer.confirm(stop_question(plan), default=False, err=True):
             return True
         Ui().say("Nothing was stopped.")
