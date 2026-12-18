@@ -23,7 +23,7 @@ import typer
 
 from .. import config, recipes
 from . import tt_model
-from .common import emit_json
+from .common import emit_json, prog
 from .ui import Failure, Ui, tilde
 
 STATE_NAME = "tt-robotics-build.json"
@@ -134,7 +134,7 @@ def build(group: dict, ui: Ui, force: bool = False, checked_tt_model: str | Path
             st.detail = image
     except Failure as f:
         f.consequence = f.consequence or f"The vision group was not built; chip {group['chips']} cannot serve it."
-        f.actions = f.actions or [f"Read the log: less {log}", "Try again: tt-robotics vision build"]
+        f.actions = f.actions or [f"Read the log: less {tilde(log)}", f"Try again: {prog()} demo vision build"]
         f.log_path = f.log_path or str(log)
         raise
     (manifest.parent / STATE_NAME).write_text(json.dumps(

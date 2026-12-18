@@ -39,13 +39,16 @@ def _fail(f: Failure, json_out: bool, doc: dict | None = None) -> NoReturn:
     raise typer.Exit(f.code)
 
 
-def _read_failure(e: Exception) -> Failure:
+def _read_failure(e: Exception, path: Path) -> Failure:
     """The card for a dataset that cannot be read (read.Unsupported: exit 7, read.NotADataset: exit 2)."""
     from ..robotics.data import read as rd
 
     if isinstance(e, rd.Unsupported):
         return Failure(str(e), actions=[f"Convert it first: {e.next_step}"], code=7)
-    return Failure("Not a dataset", detail=str(e), code=2,
+    why = str(e)
+    for shown in (f"{path}: ", f"{path.expanduser()}: "):
+        why = why.removeprefix(shown)
+    return Failure(f"{tilde(path)} is not a dataset TT-Robotics can read", detail=why[:1].upper() + why[1:], code=2,
                    actions=["A LeRobot dataset has meta/info.json; a ROS 2 bag is .mcap or a rosbag2 directory "
                             "(metadata.yaml)"])
 
@@ -73,16 +76,14 @@ def _policy_info(model: str | None, spec: Path | None):
                           actions=["tt robotics check MODEL --record DIR (a recording of a served policy)",
                                    "tt robotics spec MODEL --json > spec.json"]) from None
         except ContractError as e:
-            raise Failure(f"{tilde(spec)} does not follow the policy-server contract",
-                          detail="; ".join(map(str, e.errors[:6])),
-                          actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
-    from .policy import _connect
+            from .policy import contract_failure
+            raise contract_failure(tilde(spec), f"recorded:{spec}", e) from None
+    from .policy import _connect, contract_failure, who
     c = _connect(model)
     try:
         info = c.info()
     except ContractError as e:
-        raise Failure(f"{c.url} does not follow the policy-server contract", detail="; ".join(map(str, e.errors[:6])),
-                      actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
+        raise contract_failure(who(model, c, c.url), c.url, e) from None
     if info.status == "starting":
         raise Failure(f"{c.url} is still starting", detail="Its /info will be complete once it is ready.",
                       actions=["tt robotics status"])
@@ -182,7 +183,7 @@ def register(app: typer.Typer) -> None:
             try:
                 ds = rd.read(path)
             except (rd.Unsupported, rd.NotADataset) as e:
-                raise _read_failure(e) from None
+                raise _read_failure(e, path) from None
             info, policy, notes = _policy_info(model, spec)
             try:
                 report = v.validate(ds, info, policy, v.parse_maps(maps), notes=notes)
@@ -238,7 +239,7 @@ def register(app: typer.Typer) -> None:
                     r = cv.convert(src, dst, to, v.parse_maps(maps), task=task, fps=fps, ui=ui)
                     st.detail = f"{r.episodes} episode{'s' if r.episodes != 1 else ''}, {r.frames:,} frames"
             except (rd.Unsupported, rd.NotADataset) as e:
-                raise _read_failure(e) from None
+                raise _read_failure(e, src) from None
             except v.MapError as e:
                 raise Failure("--map names nothing", detail=str(e), code=2) from None
             except cv.ConvertError as e:
@@ -268,7 +269,7 @@ def register(app: typer.Typer) -> None:
     @app.command("finetune", rich_help_panel=PANEL)
     def finetune(
         model: str = typer.Argument(None, show_default=False,
-                                    help="The policy to fine-tune: its Hub id (changh95/GR00T-N1.6-3B-p150) or a name "
+                                    help="The policy to fine-tune: its Hub id (changh95/xvla-base-p150) or a name "
                                          "from `tt robotics status`."),
         dataset: Path = typer.Option(None, "--dataset", "-d", show_default=False,
                                      help="Your dataset: LeRobot or a ROS 2 bag (check it first with dataset "

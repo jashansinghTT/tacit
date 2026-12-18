@@ -122,7 +122,7 @@ When every chip serves something, `--take-chips` lends chips to one run: it stop
 you name, trains, and serves exactly those models again (same model, profile, chips and port) when the run ends,
 also after a failure or Ctrl-C. **It stops served models**: anything that calls them is cut off until they are back,
 so tell the people who use them first. It needs `--chips`, and it refuses, before anything stops, a chip that a
-process tt does not serve holds. This is chips 0 and 1 of this box, with the reference app's vision and speech
+process tt does not serve holds, and a model another user served (its container runs as them: ask them instead). This is chips 0 and 1 of this box, with the reference app's vision and speech
 co-hosts on them:
 
 ```console

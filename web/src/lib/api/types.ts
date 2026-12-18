@@ -73,6 +73,8 @@ export interface BoxChip {
   served_by?: GroupServedBy | null
   /** The exact `tt serve …` command for this group, rendered by the backend. */
   serve_command?: string | null
+  /** Whether anyone asked for this group (`demo up`, or `serve --stack`): one nobody asked for is not started, not down. */
+  requested?: boolean
   memory?: {
     dram_gib: number
     dram_total_gib: number
@@ -731,6 +733,10 @@ export interface PipelineStep {
   optional?: boolean
   /** The board's view of a serve step's group: ready, booting, blocked or absent. */
   state?: 'ready' | 'booting' | 'blocked' | 'absent' | string
+  /** Serve steps: whether anyone asked for the group (`demo up`, or `serve --stack`). Absent in older backends: asked. */
+  requested?: boolean
+  /** Serve steps: what another container on the group's chips serves, when one holds them. */
+  held_by?: string | null
   /** The skill step only (DECISIONS 29): one `run` job for the remaining steps, `tt tacit run <skill>`. */
   run_all?: { command: string; argv: string[]; run: StepRun } | null
 }

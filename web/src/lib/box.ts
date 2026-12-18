@@ -11,7 +11,7 @@ export function useBoxStatus(intervalMs = 10_000) {
   return useQuery({ queryKey: qk.box, queryFn: api.box, refetchInterval: intervalMs, staleTime: 2000, retry: false })
 }
 
-export type GroupState = 'serving' | 'booting' | 'starting' | 'blocked' | 'down' | 'off' | 'idle'
+export type GroupState = 'serving' | 'booting' | 'starting' | 'blocked' | 'down' | 'off' | 'idle' | 'not_started'
 
 /** A model group's display name: the chip's role in the recipe (CONTRACT 6). */
 export function groupName(chip: Pick<BoxChip, 'group'>): string {
@@ -28,46 +28,65 @@ export function serveFor(chip: Pick<BoxChip, 'id' | 'group'>, serves: PipelineSt
   return serves?.find((s) => s.key === 'serve' && (s.runs_on === `chip:${chip.id}` || s.group === chip.group))
 }
 
+/** Whether anyone asked for the chip's group (`demo up`, or `serve --stack`); backends before tacit#9 do not say: asked. */
+export function groupRequested(chip: Pick<BoxChip, 'requested'>, serve?: PipelineStep): boolean {
+  return serve?.requested ?? chip.requested ?? true
+}
+
 /** The board's word when the app has it (ready, booting, blocked, absent), else what the models say. */
 export function groupState(chip: BoxChip, serve?: PipelineStep): GroupState {
+  // a group nobody asked for (the reference app's models were never started) is not started, not down or blocked (tacit#9)
+  const requested = groupRequested(chip, serve)
   switch (serve?.state) {
     case 'ready':
       return 'serving'
     case 'booting':
       return 'booting'
     case 'blocked':
-      return 'blocked'
+      return requested ? 'blocked' : 'not_started'
     case 'absent':
       // an optional group that is not served is off, not down (DECISIONS 22)
-      return serve.optional ? 'off' : 'down'
+      return !requested ? 'not_started' : serve.optional ? 'off' : 'down'
   }
   if (chip.status === 'ok') return 'serving'
+  if (!requested) return 'not_started'
   if (chip.status === 'down') return 'down'
   if (chip.status === 'idle') return 'idle'
   return 'starting'
 }
 
-export const GROUP_STATE_LABEL: Record<GroupState, string> = { serving: 'Serving', booting: 'Booting', starting: 'Starting', blocked: 'Blocked', down: 'Down', off: 'Off', idle: 'Idle' }
+export const GROUP_STATE_LABEL: Record<GroupState, string> = {
+  serving: 'Serving',
+  booting: 'Booting',
+  starting: 'Starting',
+  blocked: 'Blocked',
+  down: 'Down',
+  off: 'Off',
+  idle: 'Idle',
+  not_started: 'Not started',
+}
 
 /** "booting (optional)", "down" */
 export function groupStateText(chip: BoxChip, serve?: PipelineStep) {
   return `${GROUP_STATE_LABEL[groupState(chip, serve)].toLowerCase()}${serve?.optional ? ' (optional)' : ''}`
 }
 
-/** ok; degraded: only optional groups are not serving (DECISIONS 22); partial: a required one is not. */
-export type BoxHealth = 'ok' | 'degraded' | 'partial' | 'offline' | 'loading'
+/** ok; degraded: only optional groups are not serving (DECISIONS 22); partial: a required one is not; idle: what was
+ *  asked for serves and the rest was never started (the reference app's models are not up, tacit#9). */
+export type BoxHealth = 'ok' | 'degraded' | 'partial' | 'idle' | 'offline' | 'loading'
 
 export interface BoxSummary {
   health: BoxHealth
   healthy: number
   total: number
-  /** "9/9 models", "7/9 models", "Box offline" */
+  /** "9/9 models", "7/9 models", "Not started", "Box offline": the models of groups nobody asked for do not count */
   label: string
   /** "P300C×2": one badge per board type, counting cards (two chips per p300c card). */
   hardware: string
   hardwareTone: 'success' | 'warning' | 'danger'
   avgTempC: number | null
-  /** The groups that are not serving, in words: "GR00T booting (optional)". */
+  /** The groups that are not serving, in words: "GR00T booting (optional)", "Reference app's models not started" (the
+   *  models, not the app: the web app that shows this note runs, tacit#9). */
   note: string | null
   /** A required group is not serving. */
   requiredDown: boolean
@@ -109,8 +128,13 @@ export function summarizeBox(box: BoxStatus | undefined, failed: boolean, serves
       avgTempC: null,
     }
   }
-  const total = box.totals.models
-  const healthy = box.totals.healthy
+  const stateOf = (c: BoxChip) => groupState(c, serveFor(c, serves))
+  const notStarted = box.chips.filter((c) => stateOf(c) === 'not_started')
+  const asked = box.chips.filter((c) => stateOf(c) !== 'not_started')
+  // the models of groups nobody asked for are not counted: "0/9 models" read as an outage (tacit#9)
+  const askedModels = notStarted.length ? asked.flatMap((c) => c.models) : null
+  const total = askedModels ? askedModels.length : box.totals.models
+  const healthy = askedModels ? askedModels.filter((m) => m.healthy).length : box.totals.healthy
   // the app names boards "p300c #1", "p300c #2"; older payloads just "p300c" (two chips per card)
   const byType = new Map<string, Set<string>>()
   const chipsOfType = new Map<string, number>()
@@ -124,18 +148,21 @@ export function summarizeBox(box: BoxStatus | undefined, failed: boolean, serves
     [...byType.entries()].map(([type, named]) => `${type.toUpperCase()}×${named.size || Math.ceil((chipsOfType.get(type) ?? 0) / (CHIPS_PER_CARD[type] ?? 1))}`).join(' ') || '---'
   const temps = (box.devices ?? []).map((d) => d.temperature_c).filter((t): t is number => typeof t === 'number')
   const devicesBad = (box.devices ?? []).some((d) => d.dram_status && d.dram_status !== 'ok')
-  const notServing = box.chips.filter((c) => groupState(c, serveFor(c, serves)) !== 'serving')
+  const notServing = asked.filter((c) => stateOf(c) !== 'serving')
   const requiredDown = notServing.some((c) => !serveFor(c, serves)?.optional)
-  const health: BoxHealth = notServing.length === 0 && healthy === total ? 'ok' : requiredDown || notServing.length === 0 ? 'partial' : 'degraded'
+  const health: BoxHealth =
+    notServing.length === 0 && healthy === total ? (notStarted.length ? 'idle' : 'ok') : requiredDown || notServing.length === 0 ? 'partial' : 'degraded'
+  const notes = notServing.map((c) => `${groupName(c)} ${groupStateText(c, serveFor(c, serves))}`)
+  if (notStarted.length) notes.push(asked.length ? `${notStarted.map(groupName).join(', ')} not started` : "Reference app's models not started")
   return {
     health,
     requiredDown: requiredDown || (notServing.length === 0 && healthy < total),
-    note: notServing.length ? notServing.map((c) => `${groupName(c)} ${groupStateText(c, serveFor(c, serves))}`).join(', ') : null,
+    note: notes.length ? notes.join(', ') : null,
     healthy,
     total,
-    label: `${healthy}/${total} models`,
+    label: total || !notStarted.length ? `${healthy}/${total} models` : 'Not started',
     hardware,
-    hardwareTone: devicesBad ? 'danger' : health === 'ok' ? 'success' : 'warning',
+    hardwareTone: devicesBad ? 'danger' : health === 'ok' || health === 'idle' ? 'success' : 'warning',
     avgTempC: temps.length ? Math.round((temps.reduce((a, b) => a + b, 0) / temps.length) * 10) / 10 : null,
   }
 }

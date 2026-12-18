@@ -16,6 +16,7 @@ from typing import AsyncIterator
 
 import httpx
 
+from .. import atomic
 from .base import ModelUnavailable, client, served, stats
 from ..config import MEDIA, endpoints
 
@@ -146,9 +147,7 @@ async def tts(text: str, voice: str = "default", batch: bool = False) -> tuple[P
     ms = (time.perf_counter() - t0) * 1000
     st.calls += 1
     st.latencies.append(ms)
-    tmp = path.with_suffix(".part")
-    tmp.write_bytes(r.content)
-    tmp.replace(path)
+    atomic.write(path, r.content)
     return path, wav_duration(r.content), served(ep, ms)
 
 
@@ -192,9 +191,7 @@ async def tts_sentences(text: str, voice: str = "default") -> tuple[Path, float,
     t0 = time.perf_counter()
     chunks = [(await tts(p, voice, batch=True))[0].read_bytes() for p in parts]
     data = _concat_wavs(chunks)
-    tmp = path.with_suffix(".part")
-    tmp.write_bytes(data)
-    tmp.replace(path)
+    atomic.write(path, data)
     return path, wav_duration(data), served(endpoints()["tts"], (time.perf_counter() - t0) * 1000)
 
 

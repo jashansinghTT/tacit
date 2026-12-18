@@ -10,6 +10,10 @@ steps for a robot policy.
 """
 from __future__ import annotations
 
+import contextlib
+import threading
+from collections.abc import Iterator
+
 from . import catalog, tools
 
 #: `tt serve`'s flags that TT-Robotics names in its own help, in the order they are passed on.
@@ -41,6 +45,80 @@ def serve_argv(model: str, *, device_id: int | None = None, port: int | None = N
         if device:
             argv += ["--device", device]
     return argv + extra
+
+
+SERVED_KEEP = 50   # records of `serve` kept per home (a stale one matches nothing: it names a container start time)
+NOTE_EVERY_S = 2.0   # while `tt serve` runs, how often to look for the container it starts
+_NOTE_LOCK = threading.Lock()
+
+
+def _served_file():
+    from .. import config
+    return config.RUN_DIR / "served.json"
+
+
+def served_here() -> set[tuple[str, str]]:
+    """(container, docker's start time) of every model this home's `serve` started: `status` says TT-Robotics started
+    them, and `stop` stops them without asking."""
+    import json as _json
+    try:
+        doc = _json.loads(_served_file().read_text())
+    except (OSError, ValueError):
+        return set()
+    return {(name, r.get("since") or "") for name, r in doc.items() if isinstance(r, dict)} if isinstance(doc, dict) else set()
+
+
+def note_served(container, model: str) -> None:
+    """Record that this home's `serve` started `container` (a board.Container) for `model`."""
+    with _NOTE_LOCK:     # a serve notes its container while tt runs (noting_serve) and again when it returns
+        _note_served(container, model)
+
+
+def _note_served(container, model: str) -> None:
+    import json as _json
+    import time
+    p = _served_file()
+    try:
+        doc = _json.loads(p.read_text())
+        doc = doc if isinstance(doc, dict) else {}
+    except (OSError, ValueError):
+        doc = {}
+    doc[container.name] = {"since": container.started_at, "model": model, "at": time.time()}
+    doc = dict(sorted(doc.items(), key=lambda kv: (kv[1] or {}).get("at", 0) if isinstance(kv[1], dict) else 0)[-SERVED_KEEP:])
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".part")
+        tmp.write_text(_json.dumps(doc, indent=1))
+        tmp.replace(p)
+    except OSError:
+        pass   # a read-only home: the model serves; stop just asks before stopping it
+
+
+@contextlib.contextmanager
+def noting_serve(model: str, before) -> Iterator[None]:
+    """While `tt serve MODEL` runs: record the container it starts (one docker did not show as `before`) as this home's
+    as soon as docker shows it, so `status` and `stop` in another shell say TT-Robotics started it while it boots, not
+    only once tt returns. It said "started_by": "tt" for the whole boot of TT-Robotics' own serve, and `stop` would
+    have asked as for someone else's model (robotics e2e run, e2e-new-5 c). The serve notes it again when tt returns."""
+    done = threading.Event()
+
+    def watch() -> None:
+        while not done.wait(NOTE_EVERY_S):
+            try:
+                c = running_container(model)
+            except Exception:  # noqa: BLE001 - docker unreadable for a moment: look again, never end the serve
+                c = None
+            if c is not None and (before is None or c.started_at != before.started_at):
+                note_served(c, model)
+                return
+
+    t = threading.Thread(target=watch, name="tt-robotics-note-serve", daemon=True)
+    t.start()
+    try:
+        yield
+    finally:
+        done.set()
+        t.join(timeout=NOTE_EVERY_S + 30)   # a docker call in flight finishes (docker inspect's own timeout is 20 s)
 
 
 def role_of(model: str) -> str | None:
@@ -113,6 +191,12 @@ def _chip_holders() -> tuple[list[int], dict]:
                  if h is not None and h.kind != "unknown" and not (h.kind == "claim" and h.pid == os.getpid())}
 
 
+def held_chips() -> dict:
+    """chip -> Holder of every held chip, exactly as the preflight reads them (`status` counts free chips the same
+    way, so a chip a training run holds is not called free)."""
+    return _Box().chips()[1]
+
+
 def _listener(port: int) -> tuple[int, str] | None:
     """The pid and command line of this user's process listening on `port` (from /proc/net/tcp*), else None."""
     from pathlib import Path
@@ -144,9 +228,44 @@ def _listener(port: int) -> tuple[int, str] | None:
     return None
 
 
+#: How long the preflight waits for the Hugging Face Hub to say whether a bundle exists.
+HUB_TIMEOUT_S = 5.0
+
+
+def _hf_token() -> str | None:
+    """The token tt-model would send: HF_TOKEN (tt passes its own), else huggingface_hub's token file."""
+    import os
+    from pathlib import Path
+    if os.environ.get("HF_TOKEN"):
+        return os.environ["HF_TOKEN"]
+    path = Path(os.environ.get("HF_TOKEN_PATH") or Path(os.environ.get("HF_HOME") or Path.home() / ".cache" / "huggingface") / "token")
+    try:
+        return path.read_text().strip() or None
+    except OSError:
+        return None
+
+
+def on_hub(model: str) -> bool | None:
+    """Whether the Hugging Face Hub has the repository `model` for this user: True, False (it answers 401 or 404, as
+    tt-model would be told: "Invalid username or password"), or None when it cannot tell (offline, no answer)."""
+    import os
+    if os.environ.get("HF_HUB_OFFLINE", "").strip().lower() in ("1", "true", "yes", "on"):
+        return None
+    import httpx
+    token = _hf_token()
+    base = (os.environ.get("HF_ENDPOINT") or "https://huggingface.co").rstrip("/")
+    try:
+        r = httpx.get(f"{base}/api/models/{model}", headers={"Authorization": f"Bearer {token}"} if token else {},
+                      timeout=HUB_TIMEOUT_S)
+    except httpx.HTTPError:
+        return None
+    return True if r.status_code == 200 else False if r.status_code in (401, 404) else None
+
+
 def _seam() -> dict | None:
     """Tests that run the CLI in a subprocess (a serve job) name a fake box here: {"ids", "held": {chip: {kind, name,
-    model, pid}}, "open_ports", "plan"}. Never set outside the test suite."""
+    model, pid}}, "open_ports", "plan", "catalog": [ids], "hub": {id: true|false}}. Never set outside the test
+    suite."""
     import json as _json
     import os
     path = os.environ.get("TT_ROBOTICS_PREFLIGHT_BOX")
@@ -197,6 +316,17 @@ class _Box:
     def listener(self, port: int):
         return None if self.fake is not None else _listener(port)
 
+    def catalog_ids(self, model: str) -> set[str] | None:
+        """The ids tt's catalog lists for this box (None: it cannot be read)."""
+        if self.fake is not None:
+            return set(self.fake["catalog"]) if self.fake.get("catalog") is not None else None
+        return catalog.ids(model)
+
+    def on_hub(self, model: str) -> bool | None:
+        if self.fake is not None:
+            return (self.fake.get("hub") or {}).get(model)
+        return on_hub(model)
+
 
 def _choose(free: list[int], need: int) -> list[int] | None:
     """tt-model's rule (`container.pick_free_devices`): the lowest free chip, or for a multi-chip bundle a whole board
@@ -244,6 +374,14 @@ def _port_holder(port: int, box, rows, containers) -> dict:
             "kind": "unknown", "stop": None}
 
 
+def _port_of(endpoint: str) -> int | None:
+    from urllib.parse import urlsplit
+    try:
+        return urlsplit(endpoint).port
+    except ValueError:
+        return None
+
+
 def _who(h: dict) -> str:
     what = {"model": f"{h['model']}" if h.get("model") else "a model container", "claim": f"a TT-Robotics run, pid {h.get('pid')}",
             "container": "a container tt did not start", "process": f"pid {h.get('pid')}", "unknown": "cannot tell"}[h["kind"]]
@@ -273,13 +411,80 @@ def _cmd_action(label: str, command: str) -> dict:
     return action(label, "command", command)
 
 
+def _profile_of(container: str, containers) -> str | None:
+    """The profile a tt-model container serves, from its label (None when it has none)."""
+    c = next((c for c in containers if c.name == container), None)
+    return (c.labels.get("org.tenstorrent.tt-model.profile") if c is not None else None) or None
+
+
+def already_serving(model: str, rows, containers, *, profile: str | None = None, extra=()) -> list | None:
+    """The status rows of the container that already serves `model` (its members, for a co-host), or None. tt-model
+    would refuse a second serve of the same bundle and profile ("already running. Stop it first"), so the preflight
+    says it before it picks a chip (tt-cli#176). A serve with `--name` starts another instance and is not this."""
+    if "--name" in extra or any(str(a).startswith("--name=") for a in extra) or model.endswith(".json"):
+        return None
+    mine = [r for r in rows if (r.bundle or r.model).lower() == model.lower()]
+    if not mine:
+        return None
+    container = mine[0].container
+    if profile:
+        theirs = _profile_of(container, containers)
+        if theirs is not None and theirs != profile:
+            return None
+        if theirs is None and not (container.endswith(f"-{profile}") or f"-{profile}." in container):
+            return None
+    return [r for r in mine if r.container == container]
+
+
+def unknown_model(model: str, box, *, offline: bool = False) -> dict | None:
+    """Why `model` names nothing tt can serve, checked before a chip is picked (Nate #12: a mistyped bundle got a
+    green preflight, then "Invalid username or password" from the Hub): `{cause, detail, near}`, or None when it is
+    known or it cannot be told. A bundle id is known when tt's catalog lists it for this box or the Hub has it; a tt
+    catalog name is left to tt, which refuses an unknown one at once with its own suggestions."""
+    import difflib
+    from pathlib import Path
+    if model.endswith(".json"):
+        if Path(model).expanduser().is_file():
+            return None
+        return {"cause": f"No package manifest at {model}", "detail": "A local package is served from its "
+                "tt_kernel_manifest.json; there is no file at that path.", "near": []}
+    if "/" not in model:
+        return None
+    ids = box.catalog_ids(model)
+    known = {i.lower(): i for i in ids or ()}
+    if model.lower() in known:
+        return None
+    hub = None if offline else box.on_hub(model)
+    if hub:
+        return None
+    near = [known[n] for n in difflib.get_close_matches(model.lower(), list(known), n=3, cutoff=0.75)]
+    if hub is None and not near:
+        return None
+    said = []
+    if ids is not None:
+        device = catalog.device_config()
+        said.append(f"not in tt's catalog for this box{f' ({device})' if device else ''}")
+    if hub is False:
+        said.append("the Hugging Face Hub has no repository by that name" + (" that your token can read" if _hf_token() else ""))
+    elif hub is None:
+        said.append("the Hugging Face Hub was not asked" + (" (--offline)" if offline else " (no answer)"))
+    detail = ", and ".join(said)
+    detail = detail[:1].upper() + detail[1:] + "."
+    if near:
+        detail += f" Did you mean {' or '.join(near)}?"
+    return {"cause": f"No bundle named {model}", "detail": detail, "near": near}
+
+
 def preflight(model: str, *, device_id=None, port: int | None = None, profile: str | None = None, offline: bool = False,
               extra: tuple | list = (), box=None) -> dict:
     """Before `tt serve` starts anything (v3 D39): the chip(s) and port it would use, checked against what holds them.
 
-    A requested chip or port that is taken is refused (`chip_taken`, `port_taken`) with the holder and the command that
-    frees it; with nothing requested, the first free chip(s) and the first free port from 20000 are picked (as tt-model
-    would) and named; with not enough free chips, every holder is listed with its stop command (`no_free_chip`).
+    First what tt serve would refuse whatever the chips (tt-cli#176, Nate #12): a bundle that already serves
+    (`already_serving`, with `serving`: its name, chips, endpoint and container; the CLI reports it and exits 0) and a
+    name nothing has (`no_such_model`, with the closest ids tt lists). A requested chip or port that is taken is
+    refused (`chip_taken`, `port_taken`) with the holder and the command that frees it; with nothing requested, the
+    first free chip(s) and the first free port from 20000 are picked (as tt-model would) and named; with not enough
+    free chips, every holder is listed with its stop command (`no_free_chip`).
     Reads only what never opens a chip (v3 D17). The document is what `serve --dry-run --json`, the job's result, POST
     /serve's 409 and GET /serve/preflight carry (CONTRACT 3)."""
     from .. import commands
@@ -293,7 +498,9 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
     containers = box.containers()
     cmd = commands.render_robotics("serve", model, device_id=device_id, port=port, profile=profile)["command"]
     doc = {"model": model, "ok": True, "picked": False, "chips": want_chips, "port": port, "need": {"chips": need, "ports": block},
-           "summary": "", "holders": [], "reason": None, "error": None, "adds": [], "command": cmd}
+           "summary": "", "holders": [], "reason": None, "error": None, "adds": [], "command": cmd,
+           "known_issue": catalog.known_issue(model),   # it never becomes ready on this box so far (tacit#6): said, not refused
+           "serving": None}                              # reason already_serving: where it serves
 
     def serve_cmd(**opts) -> str:
         return commands.render_robotics("serve", model, **opts, profile=profile)["command"]
@@ -303,6 +510,29 @@ def preflight(model: str, *, device_id=None, port: int | None = None, profile: s
                    error={"cause": cause, "detail": detail, "consequence": "Nothing was started.",
                           "actions": [*_free_actions(holders), *more]})
         return doc
+
+    # what would fail in tt serve whatever the chips (tt-cli#176, Nate #12): it already serves; no such bundle
+    same = already_serving(model, rows, containers, profile=profile, extra=extra)
+    if same:
+        first = same[0]
+        name = first.group or first.name
+        where = f"chip{'s' if len(first.chips) > 1 else ''} {','.join(map(str, first.chips))}" if first.chips else "this box"
+        endpoint = first.endpoint if len(same) == 1 else ", ".join(r.endpoint for r in same)
+        doc.update(chips=first.chips or None, port=_port_of(first.endpoint),
+                   serving={"name": name, "model": model, "chips": first.chips, "endpoint": endpoint,
+                            "container": first.container, "members": [r.name for r in same] if first.group else []})
+        stop = _stop_command(name)
+        return refuse("already_serving", f"{name} is already serving on {where}",
+                      f"Its endpoint: {endpoint} ({first.container}). A second serve of the same bundle would not start.",
+                      [], [_cmd_action("See it", commands.render_robotics("status")["command"]),
+                           _cmd_action("Stop it first to serve it again", stop)])
+    unknown = unknown_model(model, box, offline=offline)
+    if unknown:
+        return refuse("no_such_model", unknown["cause"], unknown["detail"], [],
+                      [*(_cmd_action(f"Serve {'that' if len(unknown['near']) == 1 else 'this'} one",
+                                     commands.render_robotics("serve", n, device_id=device_id, port=port, profile=profile)["command"])
+                         for n in unknown["near"]),
+                       _cmd_action("See what this box can serve", commands.render_robotics("list")["command"])])
 
     # a requested port is checked with the chips, so a refusal names every holder and never suggests a taken port
     # again (qa, 19:45Z: --device-id 0 --port 20000 named only chip 0's holder and suggested --port 20000)

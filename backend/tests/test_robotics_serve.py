@@ -168,6 +168,59 @@ def test_json_is_one_result_built_from_tt_s_ready_payload(tt, monkeypatch):
     assert tt.serve_calls[-1] == ["serve", GR00T, "--device-id", "3"]       # tt without --json: it shows its progress
 
 
+@pytest.mark.parametrize("flags", [[], ["--json"]], ids=["at a terminal", "--json (a serve job)"])
+def test_the_container_a_serve_starts_is_ours_while_tt_still_runs(tt, monkeypatch, tmp_path, flags):
+    """Robotics e2e run, 2026-12-17 (e2e-new-5 c, evidence 12): `status --json` in a second shell, while TT-Robotics'
+    own serve of X-VLA booted, said "started_by": "tt": the serve recorded its container only once tt returned, so
+    for the whole boot status (and stop) took it for a model served with tt serve. The serve records it as soon as
+    docker shows it. Here tt boots until it sees the container in the record (at most 5 s), and says whether it did."""
+    served, seen = config.RUN_DIR / "served.json", tmp_path / "seen"
+    served.unlink(missing_ok=True)
+    exe = tmp_path / "tt-booting"
+    exe.write_text(f"""#!{sys.executable}
+import json, sys, time
+if sys.argv[1:3] == ["model", "list"]:                 # the catalog, read after the serve for the next steps
+    print(open({str(FIXTURE)!r}).read()); sys.exit(0)
+if sys.argv[1:2] != ["serve"]:                         # `model ps` after the serve: not this test's
+    sys.exit(1)
+for _ in range(100):
+    try:
+        if "tt-model-xvla-base-p150-default" in json.load(open({str(served)!r})):
+            open({str(seen)!r}, "w").write("noted while tt ran")
+            break
+    except (OSError, ValueError):
+        pass
+    time.sleep(0.05)
+""")
+    exe.chmod(0o755)
+    monkeypatch.setenv("TT_ROBOTICS_TT", str(exe))
+    monkeypatch.setattr(serving, "NOTE_EVERY_S", 0.05)
+    looks = []
+
+    def docker(model, container=None):           # nothing before the serve; then the container tt-model started
+        looks.append(model)
+        return None if len(looks) == 1 else board.Container(name="tt-model-xvla-base-p150-default", running=True,
+                                                            chips=[0], started_at="2026-12-17T23:44:40.1Z")
+    monkeypatch.setattr(serving, "running_container", docker)
+    try:
+        res = _invoke("serve", "changh95/xvla-base-p150", *flags)
+        assert seen.exists(), res.stderr                                    # recorded during the boot, not after it
+        assert ("tt-model-xvla-base-p150-default", "2026-12-17T23:44:40.1Z") in serving.served_here()
+    finally:
+        served.unlink(missing_ok=True)
+
+
+def test_a_dry_run_does_not_look_for_a_container_to_record(tt, monkeypatch):
+    """A dry run starts nothing: a container docker shows meanwhile is not recorded as this serve's."""
+    monkeypatch.setattr(serving, "NOTE_EVERY_S", 0.01)
+    monkeypatch.setattr(serving, "running_container", lambda model, container=None: board.Container(
+        name="tt-model-x", running=True, chips=[3], started_at="2026-12-17T23:44:40.1Z"))
+    (config.RUN_DIR / "served.json").unlink(missing_ok=True)
+    tt.serves(sleep=0.2)
+    assert _invoke("serve", GR00T, "--dry-run").exit_code == 0
+    assert serving.served_here() == set()
+
+
 def test_json_passes_tt_s_progress_on_as_it_comes(tt, monkeypatch):
     """A serve job's log is this command's stderr: tt's boot progress must be in it, not only the end."""
     monkeypatch.setattr(serving, "running_container", lambda model, container=None: None)
@@ -357,3 +410,89 @@ def test_a_sync_endpoint_starts_a_command_job_on_the_app_s_loop(tt):
             time.sleep(0.05)
     snap = jobs.get(job_id)
     assert snap["status"] == "done" and snap["cli"] == "tt robotics list" and snap["result"]["models"]
+
+
+# ------------------------------------------------------------------------------------------- serve, then stop
+XVLA = "changh95/xvla-base-p150"
+
+
+@pytest.fixture()
+def box_life(tmp_path, monkeypatch):
+    """One fake box for `serve` and then `stop`: a fake `tt` whose `serve` starts a container (docker shows it from
+    then on) and then exits with the code the test names, as tt does on Ctrl-C (5) or a readiness timeout; `model ps`
+    lists that container while it runs; `model stop` stops it. Docker reads the same container, so `serve`'s record
+    and `stop`'s check meet the way they do on a box (no `running_container` stub)."""
+    log, started = tmp_path / "argv.jsonl", tmp_path / "started.json"
+    exe = tmp_path / "tt"
+    exe.write_text(f"""#!{sys.executable}
+import json, os, sys
+open({str(log)!r}, "a").write(json.dumps(sys.argv[1:]) + "\\n")
+a = sys.argv[1:]
+c = {{"name": "changh95/xvla-base-p150", "backend": "model-manager", "container": "tt-model-xvla-base-p150-default",
+     "port": 20000, "base_url": "http://127.0.0.1:20000/v1", "status": "running", "started_at": "2026-12-17T11:00:00Z"}}
+if a[:2] == ["model", "list"]:
+    print(open({str(FIXTURE)!r}).read()); sys.exit(0)
+if a[:2] == ["model", "ps"]:
+    print(json.dumps({{"served": [c] if os.path.exists({str(started)!r}) else [], "probed": False}})); sys.exit(0)
+if a[:2] == ["model", "stop"]:
+    os.remove({str(started)!r}); print(json.dumps({{"stopped": [a[2]]}}) if "--json" in a else f"Stopped {{a[2]}}"); sys.exit(0)
+how = json.load(open({str(tmp_path / 'serve.json')!r}))
+if "--dry-run" not in a:
+    open({str(started)!r}, "w").write("2026-12-17T11:00:00Z")    # the container keeps running whatever tt exits with
+print("tt serve: booting", file=sys.stderr, flush=True)
+sys.exit(how.get("code", 0))
+""")
+    exe.chmod(0o755)
+    monkeypatch.setenv("TT_ROBOTICS_TT", str(exe))
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
+    monkeypatch.setenv("HOME", str(tmp_path / "user"))
+    (tmp_path / "box.json").write_text(json.dumps({"ids": [0, 1, 2, 3], "held": {}, "open_ports": []}))
+    monkeypatch.setenv("TT_ROBOTICS_PREFLIGHT_BOX", str(tmp_path / "box.json"))
+
+    class Docker:
+        def containers(self):
+            return [board.Container(name="tt-model-xvla-base-p150-default", running=True, chips=[3], ports=[20000],
+                                    started_at=started.read_text(), user=f"{os.getuid()}:{os.getgid()}",
+                                    labels={"org.tenstorrent.tt-model": "xvla-base-p150",
+                                            "org.tenstorrent.tt-model.repo": XVLA})] if started.exists() else []
+
+        def port_open(self, host, port):
+            return False
+    monkeypatch.setattr(board, "Box", Docker)
+    for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
+        f.unlink()
+    (config.RUN_DIR / "served.json").unlink(missing_ok=True)
+
+    class L:
+        def serves(self, **how):
+            (tmp_path / "serve.json").write_text(json.dumps(how))
+
+        @property
+        def stops(self):
+            return [c for c in (json.loads(x) for x in log.read_text().splitlines()) if c[:2] == ["model", "stop"]]
+    yield L()
+    (config.RUN_DIR / "served.json").unlink(missing_ok=True)
+
+
+@pytest.mark.parametrize("code", [0, 5, 7])
+@pytest.mark.parametrize("json_out", [False, True])
+def test_stop_after_serve_stops_without_asking_whatever_tt_serve_exited_with(box_life, monkeypatch, code, json_out):
+    """Nate's QB2 test, finding 19 with finding 8: `serve` started the container, so `stop` stops it without a
+    question, also when tt exited non-zero and left it running (Ctrl-C while it boots: 5; never ready in time),
+    which is when people stop a model most. The web Serve job (--json) records it the same way."""
+    from tt_robotics.cli import run
+    box_life.serves(code=code)
+    res = _invoke("serve", XVLA, *(["--json"] if json_out else []))
+    assert res.exit_code == code, res.stderr
+    assert ("→ Stop it:" in res.stderr) == (code == 0 and not json_out)   # next steps follow only a serve that worked
+    monkeypatch.setattr(run, "interactive", lambda: True)                   # a terminal: it would ask, if it asked
+    res = runner.invoke(app, ["stop", "xvla-base-p150"], input="", env={"COLUMNS": "200"})
+    assert res.exit_code == 0, res.stderr
+    assert "Stop it anyway?" not in res.stderr and "did not start" not in res.stderr
+    assert box_life.stops == [["model", "stop", XVLA]]
+
+
+def test_a_dry_run_records_nothing(box_life):
+    box_life.serves(code=0)
+    assert _invoke("serve", XVLA, "--dry-run").exit_code == 0
+    assert not (config.RUN_DIR / "served.json").exists()

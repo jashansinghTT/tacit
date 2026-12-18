@@ -308,6 +308,79 @@ def test_a_refusal_fails_naming_the_field(live):
     assert out["errors"][0]["field"] == "state.joint_position" and "HTTP 400" in out["errors"][0]["problem"]
 
 
+def test_a_refusal_naming_several_fields_carries_the_server_s_words_once(live):
+    """Nate's QB2 test, finding 4: one long refusal was printed once per field it named (seven times)."""
+    _, url = live("GR00T-N1.7-3B-p150", refuse="state 'joint_position' (1, 6) and 'eef_9d' (1, 8) are wrong")
+    out = json.loads(runner.invoke(app, ["check", url, "--json"]).stdout)
+    assert [e["field"] for e in out["errors"]] == ["state.joint_position", "state.eef_9d"]
+    assert out["errors"][0]["got"] and out["errors"][1]["got"] is None
+
+
+class _OwnSchema(_Fixture):
+    """A server whose /info follows the contract but whose /demo and /predict use its own field names (`video`,
+    `language`), refusing the contract's request with FastAPI's 422, as RLDX-1-PT's did on the QB2."""
+
+    def do_POST(self):  # noqa: N802
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.bodies.append(body)
+        if "video" in body:
+            return self._send(200, json.loads((self.server.dir / "predict.json").read_text()))
+        self._send(422, {"detail": [{"type": "missing", "loc": ["body", "video"], "msg": "Field required"},
+                                    {"type": "missing", "loc": ["body", "language"], "msg": "Field required"},
+                                    {"type": "extra_forbidden", "loc": ["body", "images"], "msg": "Extra inputs"},
+                                    {"type": "extra_forbidden", "loc": ["body", "instruction"], "msg": "Extra inputs"}]})
+
+
+@pytest.fixture()
+def own_schema(tmp_path):
+    rec = tmp_path / "own-schema"
+    shutil.copytree(FIX / "GR00T-N1.7-3B-p150", rec)
+    demo = json.loads((rec / "demo.json").read_text())
+    req = demo["request"]
+    demo["request"] = {"video": req.pop("images"), "language": req.pop("instruction"), **req}
+    (rec / "demo.json").write_text(json.dumps(demo))
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), _OwnSchema)
+    srv.dir, srv.refuse, srv.bodies = rec, None, []
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv, f"http://127.0.0.1:{srv.server_address[1]}"
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_a_server_off_the_contract_gets_one_card_from_check_and_bench(own_schema, box, tmp_path):
+    """Nate's QB2 test, finding 4: RLDX-1-PT served and `spec` worked, then `check` printed "demo.request.images
+    missing; demo.request.instruction missing", `bench` ended in a ContractError traceback, and `check -o` with the
+    contract's request got HTTP 422. Each now says, in one card, that the server does not follow the contract."""
+    srv, url = own_schema
+    assert runner.invoke(app, ["spec", url]).exit_code == 0           # its /info does follow it
+    (tmp_path / "obs.json").write_text(json.dumps(_doc("GR00T-N1.7-3B-p150", "demo")["request"]))
+    for argv in (["check", url], ["bench", url, "-n", "2"], ["check", url, "-o", str(tmp_path / "obs.json")],
+                 ["bench", url, "-n", "2", "-o", str(tmp_path / "obs.json")]):
+        res = runner.invoke(app, argv + ["--json"])
+        assert res.exit_code == 1 and isinstance(res.exception, SystemExit), (argv, res.exception)
+        err = json.loads(res.stdout)["error"]
+        assert err["cause"] == "GR00T-N1.7-3B-p150 does not follow the policy-server contract", (argv, err)
+        assert "spec reads it" in err["consequence"]
+        assert err["actions"][0]["label"].startswith("What a policy server must answer: https://github.com/")
+        if "-o" in argv:
+            assert err["detail"] == ("/predict: takes its own request format, not the contract's (HTTP 422): "
+                                     "it wants video, language; it refuses images, instruction"), err["detail"]
+        else:
+            assert err["detail"] == "demo.request.images: missing\ndemo.request.instruction: missing", err["detail"]
+        res = runner.invoke(app, argv)
+        assert res.stderr.count("does not follow the policy-server contract") == 1 and "Traceback" not in res.output
+        assert "✗ demo.request" not in res.stdout                     # the card, not the field list besides it
+
+
+def test_a_served_bundle_off_the_contract_points_at_its_model_card(own_schema, box):
+    _, url = own_schema
+    box += _rows(("rldx-1-pt-p150", "changh95/RLDX-1-PT-p150", "policy", url))
+    box[0].bundle = "changh95/RLDX-1-PT-p150"
+    err = json.loads(runner.invoke(app, ["check", "rldx-1-pt-p150", "--json"]).stdout)["error"]
+    assert "Its own request format, on its model card: https://huggingface.co/changh95/RLDX-1-PT-p150" in [
+        a["label"] for a in err["actions"]]
+
+
 def test_a_wrong_observation_is_not_sent(live, tmp_path):
     srv, url = live("GR00T-N1.7-3B-p150")
     req = _doc("GR00T-N1.7-3B-p150", "demo")["request"]
@@ -325,6 +398,46 @@ def test_xvla_live_goes_out_in_its_own_shape(live):
     body = srv.bodies[0]
     assert isinstance(body["images"], list) and len(body["images"]) == 3 and body["state"] == [0.0] * 8
     assert json.loads(res.stdout)["contract"] == "reduced"
+
+
+def _bullets(lines: list[str], hang: int = 4) -> list[str]:
+    """The `  · ` notes in printed lines, each read back as one line: a note's later lines hang `hang` spaces in."""
+    notes: list[str] = []
+    for ln in lines:
+        if ln.startswith("  · "):
+            notes.append(ln[4:])
+        elif notes and ln.startswith(" " * hang) and ln[hang] != " " and not ln.lstrip().startswith(("·", "payload")):
+            notes[-1] += " " + ln.strip()
+    return notes
+
+
+@pytest.mark.parametrize("cols", [110, 80])
+def test_the_notes_of_spec_check_and_bench_wrap_between_words_at_the_terminal_s_width(live, cols):
+    """e2e-new-4: X-VLA's notes were printed one line each, wider than the terminal, which broke them mid-word at 110
+    columns ("no expected out|put"), and bench's control line too ("(pipelined|)"). They wrap like a card's text: no
+    line wider than the terminal, a note's later lines hang under its text, and read back each note is whole. At 80
+    columns spec's description and the action group's units are wrapped the same way."""
+    _, url = live("xvla-base-p150")
+    env = {"COLUMNS": str(cols)}
+    for verb in (["spec", url], ["check", url], ["bench", url, "-n", "3", "--warmup", "0", "--control-hz", "20"]):
+        human = runner.invoke(app, verb, env=env)
+        notes = json.loads(runner.invoke(app, [*verb, "--json"], env=env).stdout)["notes"]
+        assert human.exit_code == 0, human.output
+        lines = human.stdout.splitlines()
+        assert len(notes) >= 3 and _bullets(lines) == notes, verb[0]
+        first = [i for i, ln in enumerate(lines) if ln.startswith("  · ")]
+        assert [ln for ln in lines[first[0]:] if len(ln) > cols and not ln.lstrip().startswith(("payload", "→"))] == []
+        hung = [ln for ln in lines[first[0]:] if ln.startswith("    ") and ln[4] != " "]
+        assert any(len(n) + 4 > cols for n in notes) and hung, verb[0]                       # long ones, wrapped
+        if verb[0] == "spec":   # the model's description and an action group's units are prose too
+            assert [ln for ln in lines if len(ln) > cols and not ln.startswith("→")] == []
+            assert ("actions 20 raw model space (ee6d: two slots of xyz 3, rotation 6, gripper 1), not robot units"
+                    in " ".join(human.stdout.split()))
+    i = next(i for i, ln in enumerate(lines) if ln.startswith("  control  "))
+    j = next(j for j in range(i + 1, len(lines)) if not lines[j].startswith(" " * 14) or "at 20 Hz:" in lines[j])
+    assert [ln for ln in lines if len(ln) > cols] == []
+    assert re.fullmatch(r"control [\d.]+ fresh chunks/s of 30 actions; executing 30 per chunk keeps up with [\d.]+ actions/s "
+                        r"\(pipelined\)", " ".join(" ".join(lines[i:j]).split()))
 
 
 def test_spec_cli_prints_the_inputs(live):
@@ -371,6 +484,17 @@ def test_spec_with_no_policy_says_so_and_points_to_serve(box):
     assert not out["ok"] and any("tt robotics serve" in a["label"] for a in out["error"]["actions"])
 
 
+@pytest.mark.parametrize("verb", ["spec", "check", "bench"])
+def test_the_no_policy_card_suggests_a_policy_that_becomes_ready_here(box, monkeypatch, verb):
+    """tacit#6, Nate #3: every "No robotics policy is running" card said `tt robotics serve changh95/GR00T-N1.6-3B-p150`,
+    which never finishes loading on a QuietBox 2. It names X-VLA, which serves there end to end."""
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
+    res = runner.invoke(app, [verb, "--json"])
+    labels = [a["label"] for a in json.loads(res.stdout)["error"]["actions"]]
+    assert res.exit_code == 1 and "tt robotics serve changh95/xvla-base-p150" in labels
+    assert "GR00T" not in res.stdout + res.stderr
+
+
 def test_model_names_resolve_through_tt_robotics_status(box, live):
     _, url = live("GR00T-N1.6-3B-p150")
     box += _rows(("cohost-vision", "tacit/cohost-vision", "perception", "http://127.0.0.1:21000"),
@@ -391,9 +515,211 @@ def test_several_policies_exit_2_naming_them(box):
     assert out["error"]["detail"] == "xvla, gr00t"
 
 
-def test_spec_of_a_url_where_nothing_answers():
+def test_spec_of_a_url_where_nothing_answers(box):
     res = runner.invoke(app, ["spec", "http://127.0.0.1:9", "--json"])
     assert res.exit_code == 1 and "No policy answers" in json.loads(res.stdout)["error"]["cause"]
+
+
+@pytest.fixture()
+def resetting():
+    """A port that accepts and resets every connection, as a policy container does while its server is not up yet
+    (docker's proxy takes the connection; httpx raises ReadError, not ConnectError: tacit#5)."""
+    import socket
+    import struct
+
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(16)
+    srv.settimeout(0.2)
+    stop = threading.Event()
+
+    def serve():
+        while not stop.is_set():
+            try:
+                c, _ = srv.accept()
+            except OSError:
+                continue
+            c.settimeout(1)
+            try:
+                c.recv(65536)
+            except OSError:
+                pass
+            c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            c.close()
+
+    t = threading.Thread(target=serve, daemon=True)
+    t.start()
+    yield f"http://127.0.0.1:{srv.getsockname()[1]}"
+    stop.set()
+    t.join()
+    srv.close()
+
+
+@pytest.mark.parametrize("verb", ["spec", "check", "bench"])
+def test_a_server_that_resets_the_connection_gets_the_card_not_a_traceback(box, resetting, verb):
+    """tacit#5: `spec`, `check` and `bench` on a policy that is still starting printed ~300 lines of httpx traceback
+    ending in ReadError. Every transport error is "no answer": the card, exit 1."""
+    res = runner.invoke(app, [verb, resetting, "--json"])
+    assert res.exit_code == 1 and isinstance(res.exception, SystemExit), res.exception
+    err = json.loads(res.stdout)["error"]
+    assert err["cause"] == f"No policy answers at {resetting}" and "ReadError" in err["evidence"]
+    res = runner.invoke(app, [verb, resetting])
+    assert res.exit_code == 1 and "Traceback" not in res.output and f"No policy answers at {resetting}" in res.stderr
+
+
+def test_a_policy_status_calls_starting_is_said_to_be_starting(box, resetting):
+    """tacit#5: when `status` says the model at that address is starting, the card says so and when to try again."""
+    box += _rows(("gr00t-n1.6-3b-p150", "changh95/GR00T-N1.6-3B-p150", "policy", resetting))
+    box[0].health = "starting"
+    for argv in (["spec", resetting], ["check", "gr00t-n1.6-3b-p150"], ["bench"]):
+        res = runner.invoke(app, argv + ["--json"])
+        err = json.loads(res.stdout)["error"]
+        assert res.exit_code == 1 and err["cause"] == "gr00t-n1.6-3b-p150 is still starting", (argv, err)
+        assert [a["label"] for a in err["actions"]] == [
+            "Try again when tt robotics status shows it ready: tt robotics status",
+            "Follow its boot: tt robotics logs gr00t-n1.6-3b-p150 --follow"]
+    box[0].health = "down"
+    res = runner.invoke(app, ["spec", resetting, "--json"])
+    assert json.loads(res.stdout)["error"]["cause"] == f"No policy answers at {resetting}"
+
+
+def test_api_spec_of_a_policy_still_starting_is_503(api, box, resetting):
+    """The web UI's Spec tab asks again every 5 s on a 503 "starting"; a reset while it boots is that, not a 502."""
+    box += _rows(("gr00t", "changh95/GR00T-N1.6-3B-p150", "policy", resetting))
+    box[0].health = "starting"
+    r = api.get("/api/robotics/spec", params={"model": resetting})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "starting"
+    assert r.json()["error"]["message"] == "gr00t is still starting."
+
+
+class _Answers(_Fixture):
+    """A contract server (one bundle's recording) whose answers a test sets per endpoint: `answers["demo"] = (503,
+    {...})`; an endpoint not named answers from the recording."""
+
+    def do_GET(self):  # noqa: N802
+        a = self.server.answers.get(self.path.strip("/"))
+        return self._send(*a) if a else super().do_GET()
+
+    def do_POST(self):  # noqa: N802
+        self.server.bodies.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+        a = self.server.answers.get("predict")
+        self._send(*a) if a else self._send(200, json.loads((self.server.dir / "predict.json").read_text()))
+
+
+@pytest.fixture()
+def answering():
+    servers = []
+
+    def start(bundle: str = "GR00T-N1.7-3B-p150", **answers):
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), _Answers)
+        srv.dir, srv.refuse, srv.bodies, srv.answers = FIX / bundle, None, [], answers
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        servers.append(srv)
+        return srv, f"http://127.0.0.1:{srv.server_address[1]}"
+
+    yield start
+    for s in servers:
+        s.shutdown()
+        s.server_close()
+
+
+STILL_LOADING = 503, {"detail": "model is still starting"}
+
+
+def _booting(start, **more):
+    """GR00T N1.7 after its HTTP server is up and before its model is loaded: /health and /info say `starting`, /demo
+    and /predict answer 503, as the contract allows while a server starts."""
+    info = {**_doc("GR00T-N1.7-3B-p150", "info"), "status": "starting"}
+    return start(health=(200, {"status": "starting", "model": info.get("model"), "device": None}), info=(200, info),
+                 demo=STILL_LOADING, predict=STILL_LOADING, **more)
+
+
+@pytest.mark.parametrize("verb", ["spec", "check", "bench"])
+def test_a_policy_that_answers_while_its_model_loads_is_said_to_be_starting(box, answering, verb):
+    """Nate's QB2 test, finding 6 (tacit#5): `serve --detach`, then at once `bench`. Once its HTTP server is up and
+    before the model has loaded, bench said "does not follow the policy-server contract" (its /demo answered 503).
+    spec, check and bench all say it is still starting, and when to try again."""
+    _, url = _booting(answering)
+    argv = [verb, url] + (["-n", "2"] if verb == "bench" else [])
+    res = runner.invoke(app, argv + ["--json"])
+    assert res.exit_code == 1 and isinstance(res.exception, SystemExit), res.exception
+    err = json.loads(res.stdout)["error"]
+    assert err["cause"] == "GR00T-N1.7-3B-p150 is still starting", err
+    assert err["actions"][0]["label"] == "Try again when tt robotics status shows it ready: tt robotics status"
+    res = runner.invoke(app, argv)
+    assert "is still starting" in res.stderr and "does not follow" not in res.output and "Traceback" not in res.output
+    box += _rows(("gr00t-n1.7-3b-p150", "changh95/GR00T-N1.7-3B-p150", "policy", url))     # status knows its name
+    err = json.loads(runner.invoke(app, [verb, "gr00t-n1.7-3b-p150", "--json"] + argv[2:]).stdout)["error"]
+    assert err["cause"] == "gr00t-n1.7-3b-p150 is still starting"
+    assert "Follow its boot: tt robotics logs gr00t-n1.7-3b-p150 --follow" in [a["label"] for a in err["actions"]]
+
+
+def test_api_spec_of_a_policy_whose_info_answers_503_is_starting(api, box, answering):
+    _, url = answering(info=STILL_LOADING)
+    r = api.get("/api/robotics/spec", params={"model": url})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "starting"
+
+
+@pytest.mark.parametrize("where", ["info", "demo", "predict"])
+def test_a_503_from_any_endpoint_is_starting_not_off_the_contract(box, answering, where):
+    """The contract lets a server answer 503 while it starts, on any endpoint, also after /health said ok."""
+    _, url = answering(**{where: STILL_LOADING})
+    for argv in (["check", url], ["bench", url, "-n", "2", "--warmup", "1"]):
+        res = runner.invoke(app, argv + ["--json"])
+        err = json.loads(res.stdout)["error"]
+        assert res.exit_code == 1 and err["cause"].endswith("is still starting"), (argv, err)
+        assert "does not follow" not in res.output
+
+
+def test_an_info_that_fails_is_a_failing_server_and_no_info_is_off_the_contract(box, answering, api):
+    """An HTTP error from /info is a failing server; a server with no /info at all (404) is not on the contract."""
+    _, url = answering(info=(500, {"detail": "Internal Server Error"}))
+    for argv in (["spec", url], ["check", url], ["bench", url, "-n", "2"]):
+        err = json.loads(runner.invoke(app, argv + ["--json"]).stdout)["error"]
+        assert err["cause"] == f"{url} answered /info with HTTP 500", (argv, err)
+    assert api.get("/api/robotics/spec", params={"model": url}).json()["error"]["code"] == "server_error"
+    _, url = answering(info=(404, {"detail": "Not Found"}))
+    err = json.loads(runner.invoke(app, ["check", url, "--json"]).stdout)["error"]
+    assert err["cause"] == f"{url} does not follow the policy-server contract"
+
+
+def test_a_demo_that_fails_is_a_check_failure_not_off_the_contract(box, answering):
+    """An HTTP error from /demo is a failing server, not a document of another shape."""
+    _, url = answering(demo=(500, {"detail": "Internal Server Error"}))
+    res = runner.invoke(app, ["check", url])
+    assert res.exit_code == 1 and "does not follow" not in res.output
+    assert "/demo" in res.stdout and "HTTP 500" in res.stdout
+    err = json.loads(runner.invoke(app, ["bench", url, "-n", "2", "--json"]).stdout)["error"]
+    assert err["cause"] == "The bench could not run" and "HTTP 500" in err["detail"]
+
+
+def test_an_answer_that_disagrees_with_info_is_a_check_failure_with_the_full_report(box, answering, tmp_path):
+    """A /predict answer whose action_horizon is not /info's took the contract's request and answered in its shape:
+    a model bug check exists to catch, reported with the actions, the timing and the payload, not the
+    off-contract card."""
+    predict = _doc("GR00T-N1.7-3B-p150", "predict")
+    _, url = answering(predict=(200, {**predict, "action_horizon": predict["action_horizon"] + 1}))
+    res = runner.invoke(app, ["check", url, "--print"])
+    assert res.exit_code == 1 and "does not follow" not in res.output
+    assert "response.action_horizon" in res.stdout and "wrong horizon" in res.stdout
+    for text in ("actions ", "timing ", "payload "):
+        assert text in res.stdout, text
+    assert "curl -sS -X POST" in res.stdout
+    out = json.loads(runner.invoke(app, ["check", url, "--json"]).stdout)
+    assert out["off_contract"] == [] and out["error"]["cause"].startswith("Check failed")
+
+
+def test_an_answer_of_another_shape_is_off_the_contract_and_says_what_still_works(box, answering):
+    """An answer the contract's schema rejects is off the contract; the request went through, so the card says spec
+    reads it and bench times it, not that it refuses the contract's requests."""
+    predict = _doc("GR00T-N1.7-3B-p150", "predict")
+    _, url = answering(predict=(200, {"action": predict["actions"], "timing_ms": predict["timing_ms"]}))
+    res = runner.invoke(app, ["check", url, "--json", "--print"])
+    err = json.loads(res.stdout)["error"]
+    assert res.exit_code == 1 and err["cause"] == "GR00T-N1.7-3B-p150 does not follow the policy-server contract"
+    assert "which this server does not take" not in err["consequence"]
+    assert "takes the contract's request" in err["consequence"] and "bench times it" in err["consequence"]
+    assert "curl -sS -X POST" in res.stderr                          # --print still gives the request it took
 
 
 # ------------------------------------------------------------------------------------------------ the reference server

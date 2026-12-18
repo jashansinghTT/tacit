@@ -10,6 +10,7 @@ policy that runs. Results go to stdout (`--json`: one JSON document); progress a
 from __future__ import annotations
 
 import json
+import re
 import shlex
 import sys
 from pathlib import Path
@@ -18,12 +19,18 @@ from typing import NoReturn
 import click
 import typer
 
-from .common import emit_json
-from .ui import Failure, Ui, tilde
+from .common import doc_url, emit_json
+from .ui import Failure, Ui, fill, tilde
 
 PANEL = "Integrate"
 MODEL_HELP = "A policy: its URL (http://127.0.0.1:21030) or a name from `tt robotics status`. Default: the one that runs."
-SERVE_HINT = "tt robotics serve changh95/GR00T-N1.6-3B-p150"
+
+
+def serve_hint() -> str:
+    """The serve a "no policy" card suggests: a policy that becomes ready on this box (tacit#6: it named GR00T N1.6,
+    which never finishes loading on a QuietBox 2)."""
+    from ..robotics import catalog
+    return f"tt robotics serve {catalog.example_policy()}"
 
 
 def command_for(verb: str, url: str) -> str:
@@ -51,12 +58,12 @@ def resolve_url(model: str | None) -> str:
     except NoTarget:
         if model is None:
             raise Failure("No policy given", detail="Name the policy server to talk to by its URL.",
-                          actions=["tt robotics spec http://127.0.0.1:PORT", f"Or serve one: {SERVE_HINT}"]) from None
+                          actions=["tt robotics spec http://127.0.0.1:PORT", f"Or serve one: {serve_hint()}"]) from None
         raise Failure(f"Cannot look up {model!r} here", detail="This build resolves policies by URL only.",
                       actions=["Pass its URL: http://127.0.0.1:PORT"], code=2) from None
     except NoPolicy as e:
         raise Failure("No robotics policy is running" if model is None else f"No policy {model!r} is running",
-                      detail=str(e).capitalize() + ".", actions=[SERVE_HINT, "tt robotics status"]) from None
+                      detail=str(e).capitalize() + ".", actions=[serve_hint(), "tt robotics status"]) from None
     except Ambiguous as e:
         if sys.stdin.isatty() and sys.stderr.isatty():
             choice = typer.prompt("Several policies run (" + ", ".join(e.names) + "); which one",
@@ -64,6 +71,88 @@ def resolve_url(model: str | None) -> str:
             return target(choice)
         raise Failure("Several policies run: name one", detail=", ".join(e.names),
                       actions=[f"tt robotics spec {e.names[0]}", "tt robotics status"], code=2) from None
+
+
+def still_starting(name: str | None, called: str, detail: str, evidence: str | None = None) -> Failure:
+    """The card for a policy that is not ready yet (Nate's QB2 test, finding 6): "NAME is still starting", and when to
+    try again. `name` is what `tt robotics status` calls it (then its log is named too), else `called`."""
+    actions = ["Try again when tt robotics status shows it ready: tt robotics status"]
+    if name:
+        actions.append(f"Follow its boot: tt robotics logs {name} --follow")
+    return Failure(f"{name or called} is still starting", detail=detail, evidence=evidence, actions=actions)
+
+
+def unreachable(url: str, e: Exception) -> Failure:
+    """No answer at `url`: "NAME is still starting" when status says so, else "No policy answers"."""
+    from ..robotics.policy.client import starting
+
+    name = starting(url)
+    if name:
+        return still_starting(name, name, f"Its server does not answer at {url} yet.", str(e))
+    return Failure(f"No policy answers at {url}", evidence=str(e), actions=["tt robotics status", serve_hint()])
+
+
+def not_ready(model: str | None, client, url: str, e: Exception | str) -> Failure:
+    """`still_starting` for a server that answers but says it is not ready (status `starting`, or HTTP 503)."""
+    from ..robotics.policy.client import name_at
+
+    return still_starting(name_at(url), who(model, client, url),
+                          f"It answers at {url} but has not loaded its model yet.", str(e))
+
+
+CONTRACT_DOC = "docs/POLICY-SERVER.md"
+_WHERE = {"info": "/info", "demo": "/demo", "predict-request": "/predict", "predict-response": "/predict answer"}
+
+
+def _problem(e) -> str:
+    """One contract problem as a line: a FieldError, or its dict (CheckResult.errors)."""
+    d = e if isinstance(e, dict) else e.to_dict()
+    return f"{d['field']}: {d['problem']}" + "".join(f"; {k} {d[k]}" for k in ("expected", "got") if d.get(k) is not None)
+
+
+def off_contract(who: str, url: str, problems: list, where: list[str]) -> Failure:
+    """One card for a server that does not follow the policy-server contract (Nate's QB2 test, finding 4: RLDX-1-PT
+    passed `spec`, then `check` listed fields and `bench` crashed): which of its answers break it, what that means
+    for spec, check and bench, and where to go next."""
+    from ..robotics.policy.client import bundle_at
+
+    if "/info" in where:
+        consequence = "spec, check and bench read a policy only through the contract, so they cannot read this one."
+    elif "/demo" in where or "/predict" in where:
+        consequence = ("Its /info does, so spec reads it; check and bench send the contract's requests, which this "
+                       "server does not take, so they cannot test it.")
+    else:   # only its answer: it took the contract's request
+        consequence = ("Its /info does and it takes the contract's request, so spec reads it and bench times it; its "
+                       "answer is not in the contract's shape, so check cannot judge its actions and a client written "
+                       "for the contract cannot read them.")
+    actions = [f"What a policy server must answer: {doc_url(CONTRACT_DOC)}"]
+    bundle = None if url.startswith("recorded:") else bundle_at(url)
+    if bundle and re.fullmatch(r"[\w.-]+/[\w.-]+", bundle):
+        actions.append(f"Its own request format, on its model card: https://huggingface.co/{bundle}")
+    actions.append("Which bundles follow it: tt robotics list (column CONTRACT)")
+    lines = list(dict.fromkeys(_problem(e) for e in problems))
+    return Failure(f"{who} does not follow the policy-server contract",
+                   detail="\n".join(lines[:4] + ([f"… and {len(lines) - 4} more"] if len(lines) > 4 else [])),
+                   consequence=consequence, actions=actions)
+
+
+def who(model: str | None, client, url: str) -> str:
+    """What to call a policy in a message: the name it was asked for by, else the name its /info gives (`client`: a
+    connected client, a name, or None), else its URL."""
+    if model and not model.startswith(("http://", "https://")):
+        return model
+    name = client
+    if client is not None and not isinstance(client, str):
+        raw = getattr(client, "_raw_info", None)
+        name = raw.get("name") if isinstance(raw, dict) else None
+    return name if isinstance(name, str) and name else url
+
+
+def contract_failure(who: str, url: str, e) -> Failure:
+    """`off_contract` for a ContractError, its fields named by the document they are in (`demo.request.images`)."""
+    where = _WHERE.get(e.kind, f"/{e.kind}")
+    prefix = "" if e.kind.startswith("predict") else f"{e.kind}."
+    return off_contract(who, url, [{**x.to_dict(), "field": prefix + x.field} for x in e.errors], [where])
 
 
 def _connect(model: str | None, recorded: Path | None = None, record: Path | None = None):
@@ -74,14 +163,17 @@ def _connect(model: str | None, recorded: Path | None = None, record: Path | Non
     try:
         return pc.connect(recorded=recorded) if recorded else pc.connect(target, record=record)
     except pc.Unreachable as e:
-        raise Failure(f"No policy answers at {target}", evidence=str(e),
-                      actions=["tt robotics status", SERVE_HINT]) from None
+        raise unreachable(target, e) from None
+    except pc.Starting as e:
+        raise not_ready(model, None, target, e) from None
+    except pc.HttpError as e:    # a failing server, not one of another shape
+        name = pc.name_at(target)
+        raise Failure(f"{who(model, None, target)} answered {e.path} with HTTP {e.status}", evidence=str(e),
+                      actions=[f"Read its log: tt robotics logs {name}" if name else "tt robotics status"]) from None
     except FileNotFoundError as e:
         raise Failure(f"Not a recording: {target}", evidence=str(e), code=2) from None
     except ContractError as e:
-        raise Failure(f"{target} does not follow the policy-server contract",
-                      detail="; ".join(map(str, e.errors[:6])),
-                      actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
+        raise contract_failure(who(model, None, target), target, e) from None
 
 
 # ------------------------------------------------------------------------------------------------ spec
@@ -97,7 +189,7 @@ def _print_spec(s) -> None:
         head.append(f"  (contract: {s.contract})", style="yellow")
     con.print(head)
     if s.name and s.name != s.model:
-        con.print(Text(f"  {s.model}", style="dim"))
+        con.print(Text(fill(s.model, con.width, "  "), style="dim"))
     if s.embodiment:
         con.print(Text(f"  embodiment {s.embodiment}", style="dim"))
 
@@ -119,11 +211,11 @@ def _print_spec(s) -> None:
     def groups(gs, extra=None) -> None:
         gw = max((len(g.name) for g in gs), default=0)
         for g in gs:
-            line = Text(f"  {g.name:<{gw}}  {g.width:>3}")
-            if extra and extra(g):
-                line.append(f"  {extra(g)}", style="dim")
-            if g.units:
-                line.append(f"  {g.units}", style="dim")
+            head = f"  {g.name:<{gw}}  {g.width:>3}"
+            line = Text(head)
+            tail = "  ".join(x for x in (extra(g) if extra else "", g.units) if x)
+            if tail:     # its later lines hang under the first word of the units
+                line.append(fill(tail, con.width, " " * (len(head) + 2))[len(head):], style="dim")
             con.print(line)
 
     section(f"State ({sum(g.width for g in s.state)} values)")
@@ -139,7 +231,7 @@ def _print_spec(s) -> None:
     if s.notes:
         section("Notes")
         for n in s.notes:
-            con.print(Text(f"  · {n}", style="dim"))
+            con.print(Text(fill(n, con.width, "  · "), style="dim"))
     con.print(Text(f"\n→ {command_for('check', s.url)}", style="cyan"))
 
 
@@ -182,7 +274,7 @@ def _print_check(r) -> None:
             line.append(tail, style="dim")
         con.print(line)
     for n in r.notes:
-        con.print(Text(f"  · {n}", style="dim"))
+        con.print(Text(fill(n, con.width, "  · "), style="dim"))
     if r.curl:
         con.print(Text(f"  payload   {tilde(r.payload)}", style="dim"))
 
@@ -241,29 +333,30 @@ def _print_bench(b) -> None:
         block(b.loaded, "under load: ")
         ld = b.loaded["load"]
         per = ", ".join(f"{k} {v}" for k, v in ld["perception"]["requests"].items()) or "none answered"
-        con.print(Text(f"  {'load':<12}{ld['cpu_processes']} busy processes on {ld['cores']} cores (1-min load "
-                       f"average {ld['loadavg_1m_before']} before, {ld['loadavg_1m']} at the end); perception "
-                       f"requests: {per}", style="dim"))
+        con.print(Text(fill(f"{ld['cpu_processes']} busy processes on {ld['cores']} cores (1-min load average "
+                            f"{ld['loadavg_1m_before']} before, {ld['loadavg_1m']} at the end); perception requests: "
+                            f"{per}", con.width, f"  {'load':<12}"), style="dim"))
         for name, why in ld["perception"]["not_answering"].items():
-            con.print(Text(f"  {'':<12}{name} left out, not answering before the run: {why}", style="dim"))
+            con.print(Text(fill(f"{name} left out, not answering before the run: {why}", con.width, " " * 14), style="dim"))
         if ld["perception"]["stopped_because"]:
-            con.print(Text(f"  {'':<12}stopped early: {ld['perception']['stopped_because']}", style="yellow"))
+            con.print(Text(fill(f"stopped early: {ld['perception']['stopped_because']}", con.width, " " * 14),
+                           style="yellow"))
     for label, c in [("control", b.control)] + ([("under load", b.loaded["control"])] if b.loaded else []):
         if not c:
             continue
-        con.print(Text(f"  {label:<12}{_rate(c['requery_hz'])} fresh chunks/s of {c['horizon']} actions; executing "
-                       f"{c['execute']} per chunk keeps up with {_rate(c['supported_control_hz'])} actions/s "
-                       "(pipelined)"))
+        con.print(Text(fill(f"{_rate(c['requery_hz'])} fresh chunks/s of {c['horizon']} actions; executing "
+                            f"{c['execute']} per chunk keeps up with {_rate(c['supported_control_hz'])} actions/s "
+                            "(pipelined)", con.width, f"  {label:<12}")))
         if c.get("at_hz"):
             a = c["at_hz"]
-            con.print(Text(f"  {'':<12}at {a['control_hz']:g} Hz: {a['stale_actions']} stale action(s) per chunk "
-                           f"pipelined; {a['blocking_hz']:g} Hz average if blocking"))
+            con.print(Text(fill(f"at {a['control_hz']:g} Hz: {a['stale_actions']} stale action(s) per chunk pipelined; "
+                                f"{a['blocking_hz']:g} Hz average if blocking", con.width, " " * 14)))
     for n in b.notes:
-        con.print(Text(f"  · {n}", style="dim"))
+        con.print(Text(fill(n, con.width, "  · "), style="dim"))
 
 
 def register(app: typer.Typer) -> None:
-    @app.command(rich_help_panel=PANEL)
+    @app.command(rich_help_panel=PANEL, epilog=f"The policy-server contract: {doc_url(CONTRACT_DOC)}")
     def spec(
         model: str = typer.Argument(None, help=MODEL_HELP, show_default=False),
         recorded: Path = typer.Option(None, "--recorded", exists=True, file_okay=False,
@@ -272,7 +365,7 @@ def register(app: typer.Typer) -> None:
     ) -> None:
         """What a served policy expects and returns: cameras, frames, sizes, state, instruction, actions, horizon.
 
-        Read from the policy's own /info (docs/POLICY-SERVER.md), never from per-model code."""
+        Read from the policy's own /info (the policy-server contract), never from per-model code."""
         from ..robotics.policy.contract import ContractError
         from ..robotics.policy.spec import describe
 
@@ -283,12 +376,9 @@ def register(app: typer.Typer) -> None:
             try:
                 info = c.info()
             except ContractError as e:
-                raise Failure(f"{c.url} does not follow the policy-server contract",
-                              detail="; ".join(map(str, e.errors[:6])),
-                              actions=["See docs/POLICY-SERVER.md for what /info must say"]) from None
+                raise contract_failure(who(model, c, c.url), c.url, e) from None
             if info.status == "starting":
-                raise Failure(f"{c.url} is still starting", detail="Its /info will be complete once it is ready.",
-                              actions=["tt robotics status"])
+                raise not_ready(model, c, c.url, "its /info says status starting")
             s = describe(info, url=c.url, contract=c.contract)
         except Failure as f:
             _fail(f, json_out)
@@ -319,9 +409,19 @@ def register(app: typer.Typer) -> None:
             _fail(Failure("--recorded checks files, not a server", detail="Drop MODEL, --record and --print.",
                           code=2), json_out)
         try:
-            r = chk.run(_connect(model, recorded, record), observation=_read_observation(observation))
+            c = _connect(model, recorded, record)
+            r = chk.run(c, observation=_read_observation(observation))
         except Failure as f:
             _fail(f, json_out)
+        if r.starting or r.off_contract:   # one card, not a list of fields
+            f = (not_ready(model, c, r.url, "; ".join(_problem(e) for e in r.errors)) if r.starting else
+                 off_contract(who(model, r.model, r.url), r.url, r.errors, r.off_contract))
+            Ui().card(f)
+            if json_out:
+                emit_json({**r.to_dict(), "error": f.to_dict()})
+            if print_curl and r.curl and r.sent:     # the request it took, to see its answer
+                typer.echo(r.curl, err=json_out)
+            raise typer.Exit(1)
         if json_out:
             emit_json(r.to_dict() if r.ok else {**r.to_dict(), "error": _check_card(r).to_dict()})
         else:
@@ -358,6 +458,7 @@ def register(app: typer.Typer) -> None:
         """Latency of a served policy (client round trip, server total, device time: p50, p95, max) and the
         control rate it sustains, from its horizon and the measured latency."""
         from ..robotics.policy import bench as bn
+        from ..robotics.policy.contract import ContractError
         from ..robotics.policy.load import Load
 
         ui = Ui()
@@ -370,6 +471,10 @@ def register(app: typer.Typer) -> None:
         except bn.BenchError as e:
             _fail(Failure("The bench could not run", detail=str(e), actions=[f"tt robotics check {model or ''}".strip()]),
                   json_out)
+        except ContractError as e:
+            _fail(contract_failure(who(model, c, c.url), c.url, e), json_out)
+        except bn.Starting as e:
+            _fail(not_ready(model, c, c.url, e), json_out)
         except bn.Unreachable as e:
             _fail(Failure("The policy stopped answering", evidence=str(e), actions=["tt robotics status"]), json_out)
         except Failure as f:

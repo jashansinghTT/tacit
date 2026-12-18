@@ -47,14 +47,18 @@ def register(app: typer.Typer) -> None:
         replace: bool = typer.Option(False, "--replace", help="Stop the app of another home that answers on the app's "
                                      "ports (the app process only, never a model), then start this home's."),
         browser: bool = typer.Option(False, "--browser", help="Also try to open a browser on this machine."),
+        stop: bool = typer.Option(False, "--stop", help="Stop this home's app (never a model), then exit."),
         json_out: bool = typer.Option(False, "--json", help="Print the result as JSON on stdout."),
     ) -> None:
         """The web UI: start the app (in this home) if no app answers, then print its address.
 
         If the app of another home answers (an older TT-Robotics, another TT_ROBOTICS_HOME), its address is printed with
-        its version and home, and no second app is started: --replace stops it and starts this home's."""
+        its version and home, and no second app is started: --replace stops it and starts this home's. An app `ui`
+        started keeps running through `demo down`, which stops only what `demo up` started; `ui --stop` stops it."""
         _legacy.home_notice()
         ui = Ui()
+        if stop:
+            raise typer.Exit(stop_ui(ui, json_out=json_out))
         try:
             out = start_ui(ui, port, replace=replace)
         except Failure as f:
@@ -74,10 +78,27 @@ def register(app: typer.Typer) -> None:
             webbrowser.open(out["url"])
 
 
+def stop_ui(ui: Ui, *, json_out: bool = False) -> int:
+    """`ui --stop`: stop this home's app (never a model), whichever command started it; exit 0, also when none runs."""
+    from .. import board
+    from .. import stack as lifecycle
+    with ui.step("app") as s:
+        said = lifecycle.stop_app(board.Box())
+        s.detail = said
+    st = lifecycle.read_state()
+    if st.get("app"):
+        st["app"] = {}
+        lifecycle.write_state(st)
+    if json_out:
+        emit_json({"ok": True, "app": said})
+    return 0
+
+
 def start_ui(ui: Ui, port: int | None = None, replace: bool = False) -> dict:
     """The app's address, starting it detached first if no TT-Robotics app answers. The app of another home that
     answers is named and used, never doubled (v3 D38); `replace` stops it first (`stack.stop_other_apps`). A started
-    app is recorded in `run/state.json` like `demo up` records it, so `demo down` stops it."""
+    app is recorded in `run/state.json` as `ui`'s: `demo down` leaves it running (Nate's QB2 test, finding 20), and
+    `ui --stop` stops it."""
     from .. import board, config
     from .. import stack as lifecycle
     box = board.Box()
@@ -110,7 +131,7 @@ def start_ui(ui: Ui, port: int | None = None, replace: bool = False) -> dict:
             raise
         s.detail = f"{info['url']} · log {tilde(config.LOGS_DIR / 'app.log')}"
     st = lifecycle.read_state()
-    st["app"] = {"started_by_tt_robotics": True, "pid": info["pid"], "port": info["port"], "url": info["url"]}
+    st["app"] = {"started_by_tt_robotics": True, "by": "ui", "pid": info["pid"], "port": info["port"], "url": info["url"]}
     lifecycle.write_state(st)
     if lifecycle.web_note():
         ui.say(lifecycle.web_note(), "warning")

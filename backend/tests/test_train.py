@@ -754,6 +754,8 @@ elif a[0] == "serve":
         print("✗ device  chip 2 is busy"); sys.exit(1)
     o = {k: v for k, v in zip(a, a[1:]) if k.startswith("--")}
     add(a[1], [int(x) for x in o["--device-id"].split(",")], int(o["--port"]), o["--profile"])
+    if no == "serve-late":     # the container started, but tt gave up waiting for it to be ready
+        print("✗ changh95/xvla-base-p150 stopped before the server was ready"); sys.exit(5)
 """)
     tm = tmp_path / "tt-model"
     tm.write_text(head + """
@@ -798,7 +800,9 @@ for i in yaml.safe_load(open(a[2]))["instances"]:
 
         def allow(self):
             refuse.unlink(missing_ok=True)
-    return S()
+    yield S()
+    from tt_robotics import config
+    (config.RUN_DIR / "served.json").unlink(missing_ok=True)     # what a restore recorded as served by TT-Robotics
 
 
 def _take(tmp_path, *more, chips_="1,2"):
@@ -832,6 +836,8 @@ def test_take_chips_stops_the_models_trains_then_serves_exactly_them_again(home,
     taken = json.loads((train.runs_dir() / "take-chips" / f"{rec['id']}.json").read_text())
     assert taken["state"] == "restored" and taken["models"][0]["stack"].endswith("reference.yaml")
     assert chips.holders()[1].name == SPEECH["container"]                # the claim ended, the model holds its chip again
+    from tt_robotics.robotics import serving                              # X-VLA came back by TT-Robotics' own tt serve
+    assert XVLA["container"] in {c for c, _ in serving.served_here()}
 
 
 def test_take_chips_needs_the_chips_named_and_only_takes_what_tt_serves(home, tmp_path, fake_box, served):
@@ -841,6 +847,27 @@ def test_take_chips_needs_the_chips_named_and_only_takes_what_tt_serves(home, tm
     assert r.exit_code == 1 and "--chips 2 --take-chips" in r.stderr
     r = _take(tmp_path, chips_="0,1")                                    # chip 0: a model container tt does not list
     assert r.exit_code == 1 and "tt-model-gr00t-n1.6-3b-p150-default holds a chip this run needs" in r.stderr
+    assert not [c for c in served.calls() if c[:2] == ["model", "stop"]] and not (tmp_path / "run" / "run.json").exists()
+
+
+def test_take_chips_never_takes_another_person_s_model(home, tmp_path, fake_box, served, monkeypatch):
+    """Nate's QB2 test, finding 19: --take-chips stopped whatever served on the named chips. A model whose container
+    runs as another user is refused by name before anything stops."""
+    import pwd
+
+    from tt_robotics import board
+    other = next((u for u in pwd.getpwall() if u.pw_uid not in (0, os.getuid())), None)
+    if other is None:
+        pytest.skip("this machine has no other user")
+    real = board.Box
+
+    class Theirs(real):
+        def containers(self):
+            return [board.Container(**{**c.__dict__, "user": f"{other.pw_uid}:{other.pw_uid}"}) for c in real().containers()]
+
+    monkeypatch.setattr(board, "Box", Theirs)
+    r = _take(tmp_path)
+    assert r.exit_code == 1 and f"is {other.pw_name}'s" in r.stderr and f"Ask {other.pw_name} to free chip" in r.stderr
     assert not [c for c in served.calls() if c[:2] == ["model", "stop"]] and not (tmp_path / "run" / "run.json").exists()
 
 
@@ -892,6 +919,17 @@ def test_a_model_that_does_not_come_back_is_a_card_and_train_restore_finishes_it
     assert out["restored"] == [rec["id"]] and out["pending"] == [] and served.models() == before
     r = CliRunner().invoke(_app(), ["train", "--restore"], env=WIDE)
     assert r.exit_code == 0 and "Nothing to restore" in r.stderr
+
+
+def test_a_model_served_again_that_never_got_ready_still_counts_as_started_by_tt_robotics(home, tmp_path, fake_box, served):
+    """Nate's QB2 test, finding 19: a restore whose `tt serve` exits non-zero but leaves the container running (not
+    ready in time) started that container all the same: `stop` stops it without asking."""
+    from tt_robotics.robotics import serving
+    served.refuse("serve-late")
+    r = _take(tmp_path, "--json")
+    rec = json.loads(r.stdout)
+    assert r.exit_code == 1 and {m["name"]: m["state"] for m in rec["taken"]}[XVLA["name"]] == "failed"
+    assert XVLA["container"] in {c for c, _ in serving.served_here()}
 
 
 def test_train_restore_finishes_what_a_killed_run_took_and_leaves_a_live_run_alone(home, tmp_path, fake_box, served):

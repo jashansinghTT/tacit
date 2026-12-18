@@ -20,6 +20,8 @@ import re
 import typer
 from typer.core import TyperGroup
 
+from .common import doc_url
+
 PANELS = ("Run", "Train", "Integrate", "Simulate", "Adapt", "Reference app")
 ORDER = ("list", "serve", "status", "stop", "logs", "train", "spec", "check", "bench", "sim", "dataset", "finetune",
          "demo", "ui", "home")
@@ -58,6 +60,7 @@ app = typer.Typer(
     name="tt-robotics",
     cls=OrderedGroup,
     help="Robot policies on Tenstorrent: serve them on this box's chips, check and benchmark them, train, simulate.",
+    epilog=f"The guide, a walkthrough of every command: {doc_url('docs/robotics/GUIDE.md')}",
     no_args_is_help=False,   # no arguments: the first screen (v3 D40); --help is the full help
     add_completion=False,
     rich_markup_mode="rich",

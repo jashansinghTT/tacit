@@ -144,13 +144,17 @@ def _n(k: int, word: str) -> str:
 
 
 def read(path: str | Path) -> Dataset:
-    """The layout of the dataset at `path`. Raises NotADataset, or Unsupported (ROS 1, rosbag2 SQLite)."""
+    """The layout of the dataset at `path`. Raises NotADataset (also for one this user cannot read), or Unsupported
+    (ROS 1, rosbag2 SQLite)."""
     p = Path(path).expanduser()
     if not p.exists():
         raise NotADataset(f"{path}: no such file or directory")
-    if (p / "meta" / "info.json").is_file():
-        return _lerobot(p)
-    return _ros2(p)
+    try:
+        if (p / "meta" / "info.json").is_file():
+            return _lerobot(p)
+        return _ros2(p)
+    except OSError as e:   # a directory or file this user may not read (`dataset validate /tmp`)
+        raise NotADataset(f"{path}: cannot read {e.filename or p}: {e.strerror or e}") from None
 
 
 # ------------------------------------------------------------------------------------------------ LeRobot
@@ -404,12 +408,20 @@ def _bags(p: Path) -> list[list[Path]]:
     mcaps = sorted(p.glob("*.mcap"))
     if mcaps:
         return [[f] for f in mcaps]
-    subs = sorted(d for d in p.iterdir() if (d / "metadata.yaml").is_file())
+    subs = sorted(d for d in p.iterdir() if _is_file(d / "metadata.yaml"))
     if subs:
         return [_bag_dir(d) for d in subs]
     if any(p.glob("*.bag")) or any(p.glob("*.db3")):
         raise Unsupported(f"{p} holds ROS 1 bags or rosbag2 SQLite files; this reads MCAP", CONVERT_ROS)
     raise NotADataset(f"{p}: not a LeRobot dataset (meta/info.json) or a ROS 2 bag (.mcap or metadata.yaml)")
+
+
+def _is_file(p: Path) -> bool:
+    """`p.is_file()`, False also when this user may not look (a directory of episodes is scanned; /tmp holds others')."""
+    try:
+        return p.is_file()
+    except OSError:
+        return False
 
 
 @dataclass

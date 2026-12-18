@@ -14,7 +14,7 @@ HaMeR (MANO) and VGGT are licensed for non-commercial use only; `up` says so.
 
 | Command | Does | Exit code |
 |---|---|---|
-| `tt-robotics demo up [--recipe R] [--port N] [--wait S] [--with-optional] [--json]` | serves the stack's groups that are not running, waits for them, starts the app | 0 running, 1 refused or failed |
+| `tt-robotics demo up [--recipe R] [--port N] [--wait S] [--with-optional] [--yes] [--json]` | serves the stack's groups that are not running, waits for them, starts the app | 0 running (or the question answered no), 1 refused or failed, 2 it has gigabytes to download or write and no terminal to ask (`--yes`), 130 Ctrl-C |
 | `tt-robotics demo down [--keep-models] [--json]` | stops the app and the groups `up` started; leaves everything else | 0, also when nothing runs |
 | `tt-robotics demo status [--json] [--recipe R]` | what each chip serves and whether the app answers; starts and stops nothing | 0, also when nothing runs |
 | `tt-robotics demo serve [--port N]` | the app alone, in the foreground (`up` runs it detached) | |
@@ -34,18 +34,33 @@ without the `robot` extra).
 2. **Refuses before touching anything** if a required group's chip is held by something else (another bundle, or a
    server answering on a member's port). Exit 1; a card on stderr names the holder and the way out (`tt model ps`).
    An optional group (GR00T) that is blocked is only noted.
-3. **Builds the vision group** if it is absent (`tt-robotics demo vision build`, pinned images), then **serves the absent
-   groups with one `tt-model deploy up`** on a copy of `stacks/reference.yaml` that holds only them
-   (`run/stacks/reference.up.yaml`; the vision group's model is the manifest the build wrote) and reuses the running
-   ones. tt-model starts them together and waits until each answers. The optional GR00T group is served (with
-   `tt-model serve … --detach`) only with `--with-optional`; it is never waited for.
-4. **Waits** for every required group to be ready, up to `--wait` seconds (default 1800).
-5. If a group does not come up, tt-model **stops every group that deploy started**, and `up` stops any group this
+3. **Says what the absent groups still need on disk, and asks**: each group's docker image (a bundle tt-model has not
+   pulled, the vision co-host's member images docker does not have), the Hugging Face weights its servers read (less
+   what the Hugging Face cache holds) and what its first start writes into tt-model's cache (less what is there), from
+   the sizes in the recipe's `[groups.disk]`. Each part counts on its own filesystem (docker's, the Hugging Face cache's,
+   tt-model's cache's); when one has less free space than it needs, `up` refuses with both numbers (exit 1). Otherwise
+   it asks; `--yes` answers for it, and with no terminal or with `--json` it stops with exit 2. No is exit 0, with the
+   commands that download each part by hand. Nothing is said or asked when nothing is missing.
+4. **Builds the vision group** if it is absent (`tt-robotics demo vision build`, pinned images), **pulls the bundles
+   tt-model does not have** (`tt-model pull BUNDLE --with-weights`), then **serves the absent groups with one
+   `tt-model deploy up`** on a copy of `stacks/reference.yaml` that holds only them (`run/stacks/reference.up.yaml`; the
+   vision group's model is the manifest the build wrote) and reuses the running ones. Each group is recorded in
+   `run/state.json` before the deploy starts it. tt-model starts them together and waits until each answers. The
+   optional GR00T group is served (with `tt-model serve … --detach`) only with `--with-optional`; it is never waited for.
+5. **Waits** for every required group to be ready, up to `--wait` seconds (default 1800).
+6. If a group does not come up, tt-model **stops every group that deploy started**, and `up` stops any group this
    run started that still does not answer; groups that were already running stay. The card names the group that
-   failed. The app is not started. Exit 1.
-6. Runs `tt-robotics demo setup` if the MediaPipe models or sample videos are missing.
-7. **Starts the app** detached: `python -m tt_robotics.cli demo serve --port P` on 127.0.0.1, waiting up to 90 s for
+   failed and quotes the first error tt-model wrote to `logs/serve.log`. The app is not started. Exit 1.
+7. Runs `tt-robotics demo setup` if the MediaPipe models or sample videos are missing.
+8. **Starts the app** detached: `python -m tt_robotics.cli demo serve --port P` on 127.0.0.1, waiting up to 90 s for
    `/api/health` to answer for this home.
+
+**Ctrl-C** (exit 130). From step 4's deploy on, at any step, `up` stops what this run started: each group it recorded,
+ready or not (`tt-model deploy down`; `tt-model stop` for an optional one), and the app if it started it. Groups that
+were running before are left. Each group leaves `run/state.json` as it stops, so a second Ctrl-C leaves the rest, the
+last line names them, and `down` stops them later; otherwise the last line is "Stopped. Nothing this run started is
+left running". Before the deploy (at the question, or while pulling) nothing has been served: Ctrl-C says so, and what
+was downloaded stays.
 
 **The port.** With `--port N` the app listens on N, and `up` refuses (exit 1, "Port N is in use") if something answers
 there; models are left running. Without it the app takes 8710 or the next free port up to 8729. Never beside the app of

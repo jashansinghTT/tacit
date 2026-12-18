@@ -13,6 +13,10 @@ _TMP = Path(tempfile.mkdtemp(prefix="tt-robotics-test-"))
 os.environ["TT_ROBOTICS_HOME"] = str(_TMP / "home")
 os.environ["TT_ROBOTICS_DATA"] = str(_TMP)
 os.environ["TT_ROBOTICS_SEED"] = "0"
+os.environ["XDG_CACHE_HOME"] = str(_TMP / "xdg-cache")   # tt-model's install index (catalog.tt_model_index): never the box's
+os.environ["HF_HOME"] = str(_TMP / "hf")                  # the preflight's Hub check reads a token: never the user's
+for _var in ("HF_TOKEN", "HF_TOKEN_PATH"):
+    os.environ.pop(_var, None)
 # MediaPipe model files are large; reuse the real ones.
 _real_models = Path(__file__).resolve().parents[2] / "data" / "models"
 (_TMP / "models").mkdir(parents=True, exist_ok=True)
@@ -38,10 +42,12 @@ import pytest  # noqa: E402
 class FreeBox:
     """The serve preflight's reads on a box where every chip and port is free (tests never read the real chips)."""
 
-    def __init__(self, ids=(0, 1, 2, 3), held=None, rows=(), containers=(), open_ports=(), listeners=None):
+    def __init__(self, ids=(0, 1, 2, 3), held=None, rows=(), containers=(), open_ports=(), listeners=None, catalog=None,
+                 hub=None):
         self.ids, self.held = list(ids), dict(held or {})
         self._rows, self._containers, self.open_ports = list(rows), list(containers), set(open_ports)
         self.listeners = dict(listeners or {})
+        self.catalog, self.hub = (set(catalog) if catalog is not None else None), dict(hub or {})
 
     def chips(self):
         return self.ids, self.held
@@ -57,6 +63,13 @@ class FreeBox:
 
     def listener(self, port):
         return self.listeners.get(port)
+
+    def catalog_ids(self, model):
+        """tt's catalog ids for this box; None (the default) is a catalog that cannot be read: no name is refused."""
+        return self.catalog
+
+    def on_hub(self, model):
+        return self.hub.get(model)
 
 
 @pytest.fixture(autouse=True)

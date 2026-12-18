@@ -54,21 +54,37 @@ UNVERIFIED_RISKS = ["Untested: Tenstorrent has not run it on hardware, so it may
 def serve(body: ServeBody):
     """Start `tt robotics serve MODEL --json` as a job (kind `serve`); its result names the instance, its chips and
     its endpoint. Refused before anything starts: an unverified bundle without `yes` (409 confirm_required, as tt
-    would ask), a model already serving (409 already_running), a model `tt robotics list` does not show (404)."""
+    would ask; for a stack, the unverified bundles it would start, in `members`), a model already serving (409
+    already_running), a model `tt robotics list` does not show (404)."""
     from .. import commands, jobs
     from . import serving
     if body.stack and body.model:
         return _err(400, "bad_request", "Give a model or a stack, not both.", {"next_step": commands.render_robotics("list")["command"]})
     if body.stack:
         only_model = [k for k, v in (("device_id", body.device_id is not None), ("port", body.port is not None),
-                                     ("profile", body.profile is not None), ("yes", body.yes), ("offline", body.offline)) if v]
+                                     ("profile", body.profile is not None), ("offline", body.offline)) if v]
         if only_model:   # refused, never dropped (as the CLI): chips, ports and profiles come from the stack file
             return _err(400, "bad_request", f"{', '.join(only_model)} cannot be used with a stack.",
                         {"next_step": commands.render_robotics("serve", stack=body.stack, dry_run=True)["command"]})
         got = _stack_or_error(body.stack)
         if isinstance(got, JSONResponse):
             return got
-        cmd = commands.render_robotics("serve", stack=body.stack, dry_run=body.dry_run, json=True)
+        if not body.yes and not body.dry_run:   # the bundles it would start that are not verified: asked once (Nate #11)
+            from . import stacks
+            try:
+                states = stacks.plan(got)
+            except stacks.StackError as e:
+                return _err(502, "docker_unavailable", str(e), {"detail": e.detail})
+            # a held chip: the job's card says so before anything starts, so nothing to ask about
+            blocked = any(x.state == "blocked" for x in states)
+            ask = [] if blocked else stacks.unverified(got, [x.name for x in states if x.state == "absent"])
+            if ask:
+                again = commands.render_robotics("serve", stack=body.stack, yes=True)["command"]
+                return _err(409, "confirm_required", f"{', '.join(i.model for i in ask)} "
+                            f"{'is not a verified bundle' if len(ask) == 1 else 'are not verified bundles'}: serve anyway?",
+                            {"stack": body.stack, "members": [{"name": i.name, "model": i.model} for i in ask],
+                             "risks": UNVERIFIED_RISKS, "next_step": again})
+        cmd = commands.render_robotics("serve", stack=body.stack, dry_run=body.dry_run, yes=body.yes, json=True)
         job = jobs.run_command(cmd["argv"], "serve")
         return {"job": job.to_dict(), "command": job.cli}
     if not body.model:
@@ -104,8 +120,9 @@ def serve(body: ServeBody):
 @router.get("/serve/preflight")
 def serve_preflight(model: str, chips: str | None = None, port: int | None = None, profile: str | None = None):
     """What `serve MODEL` would use and whether it may start (v3 D39, D43): the chip(s) and port, picked when not given,
-    or why not (`reason` chip_taken | port_taken | no_free_chip | no_such_chip, the `holders` with their `stop`
-    commands, the `error` card). An instant read: nothing is started and no chip is opened. `serve MODEL --dry-run
+    or why not (`reason` already_serving (with `serving`: where it answers) | no_such_model | chip_taken | port_taken |
+    no_free_chip | no_such_chip, the `holders` with their `stop` commands, the `error` card). An instant read: nothing
+    is started and no chip is opened. `serve MODEL --dry-run
     --json`, POST /serve's 409 `preflight` and a serve job's result carry the same document."""
     from . import serving
     try:
@@ -129,10 +146,12 @@ def status():
 class StopBody(BaseModel):
     name: str | None = None
     stack: str | None = None
+    yes: bool = False        # stop a model this TT-Robotics home did not start (the page asked, saying whose it is)
 
 
-def _container_of(name: str):
-    """(tt's name for the container, its rows) or an error response: 404 unknown, 400 a co-host member alone."""
+def _container_of(name: str, member_ok: bool = False):
+    """(tt's name for the container, its rows, every row) or an error response: 404 unknown, 400 a name several containers
+    answer to, or (unless `member_ok`) a co-host member alone."""
     from .. import commands
     from . import running
     try:
@@ -141,19 +160,26 @@ def _container_of(name: str):
     except running.NotRunning:
         return None, _err(404, "not_found", f"Nothing called {name} is running.",
                           {"next_step": commands.render_robotics("status")["command"]})
+    from ..cli.run import ambiguous
+    several = ambiguous(name, found, "stop")
+    if several is not None:   # a bundle id that runs more than once: the page names each by its status name
+        each = several.detail.replace("\n", "; ")
+        return None, _err(400, "ambiguous", f"{several.cause}: {each}.",
+                          {"next_step": commands.render_robotics("status")["command"]})
     first = found[0]
     every = [r for r in rows if r.container == first.container]
-    if first.group and name != first.group and len(every) > 1:
+    if first.group and name != first.group and len(every) > 1 and not member_ok:
         return None, _err(400, "cohost_member", f"{name} runs in the co-host {first.group} with "
                           f"{', '.join(r.name for r in every if r.name != first.name)}; they stop together.",
                           {"group": first.group, "next_step": commands.render_robotics("stop", first.group)["command"]})
-    return (first.target, every if not first.group or name == first.group else found), None
+    return (first.target, every if not first.group or name == first.group else found, rows), None
 
 
 @router.post("/stop")
 def stop(body: StopBody):
     """Start `tt robotics stop NAME --json` as a job (kind `stop`); 404 for a name nothing runs under, 400 for a
-    co-host member alone (its co-host stops with all its members)."""
+    co-host member alone (its co-host stops with all its members), 409 confirm_required for a model this TT-Robotics
+    home did not start unless `yes` (then `--yes` is passed on)."""
     from .. import commands, jobs
     if body.stack and body.name:
         return _err(400, "bad_request", "Give a name or a stack, not both.", {"next_step": commands.render_robotics("status")["command"]})
@@ -166,10 +192,20 @@ def stop(body: StopBody):
         return {"job": job.to_dict(), "command": job.cli}
     if not body.name:
         return _err(400, "bad_request", "Say what to stop.", {"next_step": commands.render_robotics("status")["command"]})
-    _, error = _container_of(body.name)
+    found, error = _container_of(body.name)
     if error is not None:
         return error
-    job = jobs.run_command(commands.render_robotics("stop", body.name, json=True)["argv"], "stop")
+    from ..cli.run import not_ours, stop_question
+    from . import running
+    plan = running.stop_plan(found[1][0], found[2])
+    refused = None if body.yes else not_ours(body.name, plan)
+    if refused is not None:   # someone else's, served outside TT-Robotics, or it takes other instances along: the page
+        first = found[1][0]   # asks first (Nate's finding 19)
+        detail = refused.detail.replace("\n", " ")
+        return _err(409, "confirm_required", f"{refused.cause}: {detail} {stop_question(plan)}",
+                    {"name": first.group or first.name, "owner": first.owner, "started_by": first.started_by,
+                     "also": plan.also, "next_step": commands.render_robotics("stop", body.name, yes=True)["command"]})
+    job = jobs.run_command(commands.render_robotics("stop", body.name, yes=body.yes, json=True)["argv"], "stop")
     return {"job": job.to_dict(), "command": job.cli}
 
 
@@ -177,8 +213,8 @@ def stop(body: StopBody):
 def logs(name: str, tail: int = 200):
     """The last `tail` lines of a running model's container log (`tt model logs NAME --tail N`), and the command."""
     from ..cli.run import model_log
-    _, error = _container_of(name)
-    if error is not None and error.status_code != 400:
+    _, error = _container_of(name, member_ok=True)
+    if error is not None:
         return error
     from . import running
     row = running.resolve(name)[0]   # a co-host member's log is its co-host's
@@ -202,7 +238,8 @@ def _stack_or_error(name: str):
 @router.get("/stacks")
 def stacks_():
     """The stack files TT-Robotics ships (`stacks/`), each with its instances as they are now: running (and by which
-    container), absent, or blocked (and by what); `state` up | partial | down; the commands that act on it."""
+    container), absent, or blocked (and by what); `state` up | partial | down; `unverified`, the instances whose bundle
+    tt's catalog does not verify (serving them asks first); the commands that act on it."""
     from .. import commands
     from . import stacks
     out = []
@@ -213,6 +250,7 @@ def stacks_():
             return _err(502, "docker_unavailable", str(e), {"detail": e.detail})
         running = sum(1 for x in states if x["state"] == "running")
         out.append({"name": st.name, "path": st.path, "description": st.description, "instances": states,
+                    "unverified": [{"name": i.name, "model": i.model} for i in stacks.unverified(st)],
                     "state": "up" if running == len(states) else "down" if running == 0 else "partial",
                     "commands": {v: commands.render_robotics(v, stack=st.name)["command"] for v in ("serve", "stop", "status")}})
     return {"stacks": out}

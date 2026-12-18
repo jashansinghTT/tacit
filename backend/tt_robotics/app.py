@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import _legacy, commands, failures, jobs, people, reflex, runall, seed, steps
+from . import _legacy, atomic, commands, failures, jobs, people, reflex, runall, seed, steps
 from .box import box_status
 from .config import DATA, HOME, MEDIA, SAMPLES, VERSION, WEB_DIST, WEB_PUBLIC, endpoints, ensure_dirs, model_label, recipe_name
 from .db import LessonProgress, SkillRow, User, init_db, select, session
@@ -263,9 +263,7 @@ async def sample_verify(sample_id: str, refresh: bool = False):
     out = {"sample_id": sample_id, "kind": sample.get("kind"), "status": geometry.verdict(metrics["score"]), "score": metrics["score"],
            "method": "VGGT multi-view consistency", "details": metrics, "times": times,
            "pointcloud": f"/media/samples/{sample_id}.pointcloud.bin", "points": len(cloud) // 24, "served_by": [sb]}
-    tmp = cache.with_suffix(".part")
-    tmp.write_text(json.dumps(out))
-    tmp.replace(cache)
+    atomic.write(cache, json.dumps(out))
     return out
 
 

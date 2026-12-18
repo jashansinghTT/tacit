@@ -1,14 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2025-2026 Tenstorrent USA, Inc.
 
-"""A fake box for `tt_robotics.board.Box`: containers, health URLs, open ports, processes, and what
-`tt-model serve` / `tt-model stop` do to them. Nothing touches docker, the network or a chip."""
+"""A fake box for `tt_robotics.board.Box`: containers, health URLs, open ports, processes, what is pulled and on disk,
+and what `tt-model serve` / `stop` / `pull` / `deploy` do to them. Nothing touches docker, the network, the disk or a
+chip."""
 from __future__ import annotations
 
 import signal
 from pathlib import Path
 
 from tt_robotics import board, config, recipes
+
+GB = 1_000_000_000
+CACHE = "/home/u/.cache/tt-model"
+HUB = "/home/u/.cache/huggingface/hub"
 
 
 class FakeBox(board.Box):
@@ -23,6 +28,38 @@ class FakeBox(board.Box):
         self.procs: dict[int, dict] = {}
         self.next_pid = 40000
         self.docker_down = False
+        # what is here already (disk.plan): by default every bundle is pulled, every image loaded, every model's
+        # weights and converted weights on disk, and the disk large; `fresh()` is a box that has none of it
+        self.pulled: set[str] | None = None        # None: every bundle
+        self.images: set[str] | None = None        # None: every image
+        self.on_disk: dict[str, int] | None = None  # bytes under a directory; None: each is full
+        self.free: dict[str, int] = {"/": 4000 * GB}   # mount -> free bytes; a path is on the longest mount it starts with
+        self.state_ok = True                        # tt-model answers `local_state`
+
+    def fresh(self, free_gb: float = 4000) -> FakeBox:
+        """A box that never had the stack: nothing pulled, no images, nothing in the caches."""
+        self.pulled, self.images, self.on_disk = set(), set(), {}
+        self.free = {"/": int(free_gb * GB)}
+        return self
+
+    # what disk.plan reads ----------------------------------------------------------
+    def tt_model_state(self, tt_model, repos):
+        if not self.state_ok:
+            return None
+        return {"pulled": {r: self.pulled is None or r in self.pulled for r in repos}, "cache_dir": CACHE, "hub_cache": HUB}
+
+    def has_image(self, tag):
+        return self.images is None or tag in self.images
+
+    def docker_root(self):
+        return "/var/lib/docker"
+
+    def disk(self, path):
+        mount = max((m for m in self.free if path == m or path.startswith(m.rstrip("/") + "/")), key=len)
+        return mount, self.free[mount]
+
+    def dir_bytes(self, path):
+        return 10_000 * GB if self.on_disk is None else self.on_disk.get(path, 0)
 
     # what the board reads ------------------------------------------------------
     def containers(self):
@@ -73,6 +110,16 @@ class FakeBox(board.Box):
             return self._deploy(argv[2], Path(argv[3]), log)
         verb, target = argv[1], argv[2]
         g = next((g for g in self.recipe["groups"] if recipes.serve_target(g) == target), None)
+        if verb == "pull" and g is not None:
+            if self.behaviour.get(g["name"]) == "pull-fail":
+                log.parent.mkdir(parents=True, exist_ok=True)
+                with log.open("a") as f:
+                    f.write(f"Downloading {target}\nerror: not enough disk space for the weights {target}: needs 43.0 GB "
+                            "more, 5.0 GB free on the HF cache filesystem\n")
+                return 1
+            if self.pulled is not None:
+                self.pulled.add(target)
+            return 0
         if verb == "serve" and g is not None:
             how = self.behaviour.get(g["name"], "ready")
             if how == "fail":
@@ -98,6 +145,14 @@ class FakeBox(board.Box):
                 self.items = [c for c in self.items if c.name not in g["containers"]]
                 self.silence(g["name"])
             return 0
+        not_pulled = [g for g in groups if self.behaviour.get(g["name"]) == "not-pulled"]
+        if not_pulled:   # tt-model resolves every instance's package before it starts any
+            log.parent.mkdir(parents=True, exist_ok=True)
+            with log.open("a") as f:
+                t = recipes.serve_target(not_pulled[0])
+                f.write(f"{t} is not a pulled container package (nor a container manifest path). Pull it first:  "
+                        f"tt-model pull {t}\n")
+            return 1
         ok, bad = [], []
         for g in groups:
             how = self.behaviour.get(g["name"], "ready")

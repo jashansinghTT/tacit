@@ -139,10 +139,12 @@ def host_load() -> dict | None:
 
 
 async def served_by() -> dict[int, dict]:
-    """Per chip: which recipe group serves it, its container, whether this TT-Robotics started it, and its `tt serve`."""
+    """Per chip: which recipe group serves it, its container, whether this TT-Robotics started it, its `tt serve`, and
+    whether anyone asked for the group (`requested`: `demo up` or `serve --stack`; one nobody asked for is not down)."""
     from . import commands, recipes, steps
     recipe = recipes.load()
     rows = {g["name"]: g for g in (await steps._board(recipe))["groups"]}
+    asked = steps.requested_groups(recipe)
     out = {}
     for g in recipe.get("groups", []):
         row = rows.get(g["name"], {})
@@ -152,7 +154,8 @@ async def served_by() -> dict[int, dict]:
                                  profile=profile if profile and profile != "default" else None, detach=True)["command"]
         info = {"served_by": {"bundle": g["bundle"], "container": g["container"] if row.get("state") in ("ready", "booting") else None,
                               "started_by_tt_robotics": bool(row.get("started_by_tt_robotics"))},
-                "serve_command": cmd, "recipe_group": g["name"], "optional": bool(g.get("optional"))}
+                "serve_command": cmd, "recipe_group": g["name"], "optional": bool(g.get("optional")),
+                "requested": g["name"] in asked}
         for chip in g["chip_list"]:
             out[chip] = info
     return out

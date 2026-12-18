@@ -24,7 +24,7 @@ import { MONO_STATUS } from '@/components/step/status'
 
 export type SettingsTab = 'general' | 'box' | 'data' | 'about'
 
-const DOT: Record<GroupState, StatusIndicatorState> = { serving: 'ready', booting: 'progress', starting: 'progress', blocked: 'error', down: 'error', off: 'cancelled', idle: 'cancelled' }
+const DOT: Record<GroupState, StatusIndicatorState> = { serving: 'ready', booting: 'progress', starting: 'progress', blocked: 'error', down: 'error', off: 'cancelled', idle: 'cancelled', not_started: 'cancelled' }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

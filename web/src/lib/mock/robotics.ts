@@ -7,7 +7,12 @@
 // jobs on the shared mock job engine, so their logs, failure cards and Runs entries work like any other.
 //
 // Switches, in localStorage before the page loads:
-//   tt-robotics.mock.robotics = 'empty'  nothing robotics runs (and the reference app is down)
+//   tt-robotics.mock.robotics = 'empty'  nothing robotics runs (and the reference app is down: `demo up` never ran,
+//                                          so the Box page says the reference app's models are not started, tacit#9)
+//   tt-robotics.mock.robotics = 'xvla'   only X-VLA, served with `tt robotics serve` on chip 0; `demo up` never ran
+//                                          (tacit#9: the vision group's chip runs it, none of the reference app's models
+//                                          is down; the app itself runs). With `tt-robotics.mock.down` = a group, that
+//                                          group alone was asked for (`serve --stack reference`) and is down
 //   tt-robotics.mock.robotics = 'ready'  GR00T N1.7 answers instead of hanging at start
 //   tt-robotics.mock.robotics = 'reference' only the reference stack runs (chips 0-2), as `demo up` leaves a box:
 //                                          a newcomer's box for the first screen (chip 3 free)
@@ -79,6 +84,10 @@ function add(r: Live['row'], upSecs: number, readyAfter?: number | null) {
 function seed() {
   live.clear()
   if (scenario() === 'empty') return
+  if (scenario() === 'xvla') {
+    add({ name: 'xvla-base-p150', model: 'changh95/xvla-base-p150', role: 'policy', group: null, chips: [0], endpoint: 'http://127.0.0.1:20000', health: 'ready', why: 'answers', container: 'tt-model-xvla-base-p150-default', stack: null, started_by: 'tt', bundle: 'changh95/xvla-base-p150' }, 2 * 60)
+    return
+  }
   const up = 5 * 3600 + 21 * 60
   // as core's status reads this box (evidence: GET /api/robotics/status at 19:25 and 20:42 UTC): a co-host member's
   // `model` is its model's name and its `bundle` the co-host's, the reference stack's other models have no role, and
@@ -123,6 +132,9 @@ const running = () => [...live.values()].map(snapshot)
 
 /** Everything running now (the Train mock reads who holds each chip from it). */
 export const runningModels = () => running()
+
+/** Whether `demo up` ran (the Box page's groups were asked for): not in the 'empty' and 'xvla' scenarios (tacit#9). */
+export const referenceStarted = () => !['empty', 'xvla'].includes(scenario())
 
 /** One running model by name, as `status` reports it (the Integrate mock resolves `model` with it). */
 export const runningModel = (name: string) => {
@@ -209,6 +221,9 @@ function plan(d: StackDef): StackInstance[] {
   })
 }
 
+/** core's `stacks.unverified`: the instances whose bundle the catalog does not verify (a local build never counts). */
+const unverifiedOf = (d: StackDef) => d.instances.filter((i) => byId(i.model)?.verified === false).map(({ name, model }) => ({ name, model }))
+
 function stackInfo(d: StackDef): StackInfo {
   const instances = plan(d)
   const up = instances.filter((i) => i.state === 'running').length
@@ -218,6 +233,7 @@ function stackInfo(d: StackDef): StackInfo {
     description: d.description,
     instances,
     state: up === instances.length ? 'up' : up === 0 ? 'down' : 'partial',
+    unverified: unverifiedOf(d),
     commands: {
       serve: renderRobotics('serve', [], { stack: d.name }).command,
       stop: renderRobotics('stop', [], { stack: d.name }).command,
@@ -406,11 +422,19 @@ const noStack = (ref: string) =>
   new MockHttpError(404, 'not_found', `No stack ${ref}.`, { next_step: `Stacks here: ${STACKS.map((x) => x.name).join(', ')}` })
 
 /** As core's up(): a blocked instance refuses before anything starts; else start only the absent ones, reuse the rest. */
-function serveStack(ref: string) {
+function serveStack(ref: string, yes: boolean) {
   const d = findStack(ref)
   if (!d) throw noStack(ref)
-  const cli = renderRobotics('serve', [], { stack: ref })
+  const cli = renderRobotics('serve', [], { stack: ref, yes })
   const states = plan(d)
+  // core asks once for the unverified bundles it would start, as tt asks for one (Nate #11)
+  const ask = unverifiedOf(d).filter((u) => states.find((x) => x.name === u.name)?.state === 'absent')
+  if (ask.length && !yes)
+    throw new MockHttpError(409, 'confirm_required', `${ask.map((u) => u.model).join(', ')} ${ask.length === 1 ? 'is not a verified bundle' : 'are not verified bundles'}: serve anyway?`, {
+      stack: ref,
+      members: ask,
+      next_step: renderRobotics('serve', [], { stack: ref, yes: true }).command,
+    })
   const blocked = states.filter((i) => i.state === 'blocked')
   const absent = d.instances.filter((i) => states.find((x) => x.name === i.name)?.state === 'absent')
   const stages: StagePlan[] = [
@@ -562,7 +586,7 @@ export function roboticsRoutes(): Route[] {
       const stack = str(body, 'stack')
       const model = str(body, 'model')
       if (stack) {
-        const id = serveStack(stack)
+        const id = serveStack(stack, bool(body, 'yes'))
         return started(id)
       }
       if (!model) throw new MockHttpError(400, 'bad_request', 'give a model or a stack')

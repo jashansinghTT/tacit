@@ -20,7 +20,9 @@ from tt_robotics.robotics import api as robotics_api
 from tt_robotics.robotics import catalog
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tt-model-list-p300x2.json"
-ROW_KEYS = {"id", "name", "role", "hardware", "runs_here", "cached", "verified", "source", "size_gb", "command"}
+ROW_KEYS = {"id", "name", "role", "hardware", "runs_here", "cached", "verified", "source", "size_gb", "command",
+            "known_issue", "contract"}
+STALLS = "stalls while loading and never reports ready"
 runner = CliRunner()
 
 
@@ -67,6 +69,7 @@ def tt(tmp_path, monkeypatch):
     monkeypatch.setenv("TT_ROBOTICS_HW", "p300x2")
     for f in (config.RUN_DIR / "cache").glob("tt-model-list-*.json"):
         f.unlink()
+    catalog.tt_model_index().unlink(missing_ok=True)
     return FakeTT(tmp_path, monkeypatch)
 
 
@@ -179,6 +182,96 @@ def test_the_catalog_is_kept_for_a_while_and_refresh_reads_it_again(tt):
     assert len(tt.calls) == 2
 
 
+def test_reads_of_tt_at_the_same_time_each_keep_a_whole_copy(tt):
+    """The Models page reads the catalog several times at once (its list, status's roles, the box's verified ids).
+    Each read of tt wrote the same `.part` file and renamed it: one rename took the file from under the others, which
+    raised FileNotFoundError, a 500 on GET /api/robotics/models (8 reads at once, 3 rounds: 7 of 24 failed). Each
+    read now writes a temp file of its own; a reader of the copy always finds a whole one."""
+    import threading
+    copy = catalog._cache_file(catalog.tt_models()[1])
+    n, rounds, errors, torn = 16, 3, [], []
+    done = threading.Event()
+
+    def refresh(start: threading.Barrier) -> None:
+        start.wait()
+        try:
+            catalog.tt_models(refresh=True)
+        except Exception as e:  # noqa: BLE001  (any failure is what this test is for)
+            errors.append(e)
+
+    def read() -> None:
+        while not done.is_set():
+            try:
+                if not json.loads(copy.read_text())["payload"]["models"]:
+                    torn.append("a copy without models")
+            except (ValueError, KeyError, OSError) as e:
+                torn.append(e)
+
+    reader = threading.Thread(target=read)
+    reader.start()
+    for _ in range(rounds):
+        start = threading.Barrier(n)
+        threads = [threading.Thread(target=refresh, args=(start,)) for _ in range(n)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    done.set()
+    reader.join()
+    assert errors == [] and torn == []
+    assert len(tt.calls) == 1 + n * rounds
+    kept = json.loads(copy.read_text())
+    assert kept["argv"][1:] == ["model", "list", "--include-unverified", "--json", "--hw", "p300x2"]
+    assert kept["payload"]["models"] == [m for m in tt.payload["models"] if "p150x8" not in (m.get("hardware") or [])]
+    assert not [p.name for p in copy.parent.iterdir() if p.name.endswith(".part")]   # no temp file left behind
+
+
+def _xvla_now_cached(tt) -> None:
+    """What tt reports once X-VLA's bundle and weights are on this box (a serve or a pull downloaded them)."""
+    for r in tt.payload["models"]:
+        if r["name"] == "changh95/xvla-base-p150":
+            r["cached"] = True
+    tt.write()
+
+
+def _cached(model_id: str) -> bool:
+    return next(m.cached for m in catalog.list_models().models if m.id == model_id)
+
+
+def test_cached_is_read_again_once_tt_model_installed_something(tt):
+    """tacit#7: after `tt robotics serve changh95/xvla-base-p150` downloaded it, `list` said CACHED no until --refresh
+    or the copy expired. tt-model writes its install index on every pull, so a copy older than that is read again."""
+    import os
+    import time
+    assert _cached("changh95/xvla-base-p150") is False
+    _xvla_now_cached(tt)
+    assert _cached("changh95/xvla-base-p150") is False and len(tt.calls) == 1     # nothing installed: the copy holds
+    index = catalog.tt_model_index()
+    index.parent.mkdir(parents=True, exist_ok=True)
+    index.write_text('{"changh95/xvla-base-p150": {}}')                          # `tt model pull`, or a serve that pulled
+    now = time.time()
+    os.utime(index, (now, now))                                                  # after the copy was asked for
+    assert _cached("changh95/xvla-base-p150") is True and len(tt.calls) == 2
+    assert _cached("changh95/xvla-base-p150") is True and len(tt.calls) == 2     # then the new copy holds again
+
+
+def test_a_serve_here_has_the_next_list_read_tt_again(tt, monkeypatch):
+    """tacit#7, when the index did not move (the bundle was installed before, only its weights came now): a serve
+    through TT-Robotics marks the copy, and the next list reads tt again; `roles` still reads the marked copy."""
+    from tt_robotics.robotics import serving
+    monkeypatch.setattr(serving, "running_container", lambda model, container=None: None)
+    assert _cached("changh95/xvla-base-p150") is False
+    _xvla_now_cached(tt)
+    assert runner.invoke(app, ["serve", "changh95/xvla-base-p150", "--dry-run"]).exit_code == 0
+    assert _cached("changh95/xvla-base-p150") is False                          # a dry run downloads nothing
+    res = runner.invoke(app, ["serve", "changh95/xvla-base-p150", "--yes"])
+    assert res.exit_code == 0, res.stderr
+    assert catalog.roles(fetch=False)["changh95/xvla-base-p150"] == "policy"
+    lists = len([c for c in tt.calls if c[:2] == ["model", "list"]])
+    assert _cached("changh95/xvla-base-p150") is True
+    assert len([c for c in tt.calls if c[:2] == ["model", "list"]]) == lists + 1
+
+
 def test_when_tt_fails_an_older_copy_is_used_and_marked_stale(tt, monkeypatch):
     catalog.list_models()
     tt.fail = True
@@ -208,19 +301,95 @@ def test_list_json_is_the_listing_and_nothing_else_on_stdout(tt):
     g = next(m for m in out["models"] if m["id"] == "changh95/GR00T-N1.6-3B-p150")
     assert g == {"id": "changh95/GR00T-N1.6-3B-p150", "name": "GR00T N1.6 3B", "role": "policy", "hardware": ["p150"],
                  "runs_here": True, "cached": False, "verified": True, "source": "HuggingFace", "size_gb": None,
-                 "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150"}
+                 "command": "tt robotics serve changh95/GR00T-N1.6-3B-p150", "known_issue": STALLS, "contract": "yes"}
+    assert next(m for m in out["models"] if m["id"] == "changh95/xvla-base-p150")["known_issue"] is None
 
 
 def test_list_table_marks_verified_and_unverified_differently_and_says_where_it_came_from(tt):
     res = runner.invoke(app, ["list"], env={"COLUMNS": "200"})
     assert res.exit_code == 0, res.stderr
     lines = res.stdout.splitlines()
-    assert lines[0].split() == ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED"]
+    assert lines[0].split() == ["MODEL", "NAME", "ROLE", "HARDWARE", "CACHED", "VERIFIED", "CONTRACT"]
     speech = next(ln for ln in lines if ln.startswith("jashansinghTT/cohost-speech-blackhole"))
-    gr00t = next(ln for ln in lines if ln.startswith("changh95/GR00T-N1.6-3B-p150"))
-    assert speech.endswith("unverified") and gr00t.endswith("✓ verified")
+    xvla = next(ln for ln in lines if ln.startswith("changh95/xvla-base-p150"))
+    assert speech.rstrip(" -").endswith("unverified") and xvla.removesuffix("adapter").rstrip().endswith("✓ verified")
     assert "asks for confirmation before it serves" in res.stderr and "→ Serve one: tt-robotics serve MODEL" in res.stderr
     assert "From tt model list --include-unverified --json --hw p300x2" in res.stderr
+
+
+def test_the_gr00t_bundles_are_marked_never_ready_on_a_quietbox_2_and_the_note_names_one_that_is(tt):
+    """tacit#6, Nate #3: the GR00T bundles are verified, but on a QuietBox 2 (p300x2) they stall while loading and never
+    report ready; `list` showed them like any verified bundle. There they are marked, and the note says why and
+    which policy to serve instead."""
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200", "TT_ROBOTICS_FRONTEND": "tt"})
+    assert res.exit_code == 0, res.stderr
+    rows = {ln.split()[0]: ln.rsplit("  ", 1)[0].rstrip() for ln in res.stdout.splitlines()[1:]}   # up to VERIFIED
+    for v in ("1.5", "1.6", "1.7"):
+        assert rows[f"changh95/GR00T-N{v}-3B-p150"].endswith("! never ready")
+    assert rows["changh95/xvla-base-p150"].endswith("✓ verified") and rows["changh95/RLDX-1-PT-p150"].endswith("✓ verified")
+    assert ("! never ready: GR00T N1.5 3B, GR00T N1.6 3B and GR00T N1.7 3B are verified, but on this box (p300x2) they "
+            "stall while loading and never report ready. A policy that does: tt robotics serve changh95/xvla-base-p150"
+            ) in " ".join(res.stderr.split())
+
+
+@pytest.mark.parametrize("cols", [110, 100, 80])
+def test_the_notes_under_the_table_wrap_between_words_at_the_terminal_s_width(tt, cols):
+    """e2e-new-4: the never-ready note was printed as one line wider than the terminal, so at 110 columns the terminal
+    broke it mid-word ("they stal|l while loading"). It is wrapped like a card's text: no line is wider than the
+    terminal, the later lines hang two spaces under the text, and read back it is the same sentence, every word whole.
+    The command it names is never split across lines (at 100 columns it would be), so it can be copied."""
+    res = runner.invoke(app, ["list"], env={"COLUMNS": str(cols), "TT_ROBOTICS_FRONTEND": "tt"})
+    assert res.exit_code == 0, res.stderr
+    lines = res.stderr.splitlines()
+    assert [ln for ln in lines if len(ln) > cols] == []
+    start = next(i for i, ln in enumerate(lines) if ln.startswith("! never ready: "))
+    note = [lines[start]]
+    for ln in lines[start + 1:]:
+        if not (ln.startswith("  ") and ln[2] != " "):
+            break
+        note.append(ln)
+    assert len(note) > 1
+    assert " ".join(ln.strip() for ln in note) == (
+        "! never ready: GR00T N1.5 3B, GR00T N1.6 3B and GR00T N1.7 3B are verified, but on this box (p300x2) they "
+        "stall while loading and never report ready. A policy that does: tt robotics serve changh95/xvla-base-p150")
+    assert any(ln.strip().endswith("tt robotics serve changh95/xvla-base-p150") for ln in note)
+    said = " ".join(res.stderr.split())                                          # the notes after it are whole too
+    assert "From tt model list --include-unverified --json --hw p300x2, read just now (--refresh reads it again)." in said
+    assert any("tt model list --include-unverified --json --hw p300x2" in ln for ln in lines)
+
+
+def test_on_another_board_nothing_is_marked(tt, monkeypatch):
+    """The mark is for the board it was seen on: on a p150 box the GR00T rows read verified, and the JSON says no issue."""
+    monkeypatch.setenv("TT_ROBOTICS_HW", "p150")
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200"})
+    assert "never ready" not in res.stdout + res.stderr
+    assert all(m.known_issue is None for m in catalog.list_models().models)
+    assert catalog.example_policy() == catalog.EXAMPLE_POLICY == "changh95/xvla-base-p150"
+
+
+def test_the_example_policy_is_one_with_no_known_issue_on_this_board(monkeypatch):
+    monkeypatch.setitem(catalog.KNOWN_ISSUES, "p150", {"changh95/xvla-base-p150": "stalls"})
+    assert catalog.example_policy("p300x2") == "changh95/xvla-base-p150"
+    assert catalog.example_policy("p150") == "changh95/GR00T-N1.5-3B-p150"     # the first known one that does not stall
+
+
+def test_list_says_which_policies_follow_the_policy_server_contract(tt):
+    """Nate's QB2 test, finding 4: RLDX-1-PT was listed as a verified policy, served, then `check` and `bench`
+    could not talk to it. `list` says, per policy, whether spec, check and bench can (CONTRACT)."""
+    rows = {m.id: m.contract for m in catalog.list_models().models}
+    assert rows["changh95/GR00T-N1.7-3B-p150"] == "yes" and rows["changh95/xvla-base-p150"] == "adapter"
+    assert rows["changh95/RLDX-1-PT-p150"] == "no" and rows["changh95/RLDX-1-PT-IMG-p150"] == "no"
+    assert rows["changh95/hamer-p150"] is None                  # a perception model is not a policy
+    tt.payload["models"].append({**next(r for r in tt.payload["models"] if r["name"] == "changh95/xvla-base-p150"),
+                                 "name": "someone/new-policy-p150", "verified": False})
+    tt.write()
+    for m in catalog.KNOWN_POLICIES + ("someone/new-policy-p150",):
+        tt.tag(m, "robotics")
+    rows = {m.id: m.contract for m in catalog.list_models(refresh=True).models}
+    assert rows["someone/new-policy-p150"] == "unknown"
+    res = runner.invoke(app, ["list"], env={"COLUMNS": "200"})
+    rldx = next(ln for ln in res.stdout.splitlines() if ln.startswith("changh95/RLDX-1-PT-p150"))
+    assert rldx.split()[-1] == "no" and "CONTRACT: can spec, check and bench test it" in res.stderr
 
 
 def test_under_tt_the_next_step_names_tt_robotics(tt):

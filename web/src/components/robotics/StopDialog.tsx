@@ -8,7 +8,7 @@ import { Modal } from '@tenstorrent/vesper/modal'
 import { Typography } from '@tenstorrent/vesper/typography'
 import { ApiError } from '@/lib/api/client'
 import type { JobV2 } from '@/lib/api/types'
-import { chipsLabel, stopsWith, useRefreshRunning, useStop, type RunningModel, type StackInfo } from '@/lib/robotics'
+import { alsoStops, chipsLabel, stopsWith, useRefreshRunning, useStop, type RunningModel, type StackInfo } from '@/lib/robotics'
 import { CommandBlock } from '@/components/ui/CommandBlock'
 import { JobView } from './JobView'
 
@@ -54,8 +54,9 @@ export function StopDialog({ target, onClose }: { target: StopTarget | null; onC
     if (!target) return
     setError(null)
     try {
-      // a co-host member stops with its co-host, by the co-host's name (the API refuses a member alone)
-      const job = await stop.mutateAsync(target.kind === 'model' ? { name: target.model.group ?? target.model.name } : { stack: target.stack.name })
+      // a co-host member stops with its co-host, by the co-host's name (the API refuses a member alone); this dialog
+      // is the question the API asks before stopping a model TT-Robotics did not start, so the answer goes with it
+      const job = await stop.mutateAsync(target.kind === 'model' ? { name: target.model.group ?? target.model.name, yes: true } : { stack: target.stack.name })
       setJobId(job.id)
     } catch (e) {
       setError(message(e))
@@ -72,13 +73,16 @@ export function StopDialog({ target, onClose }: { target: StopTarget | null; onC
   const title = target ? (target.kind === 'model' ? (target.model.group ? `Stop the ${target.model.group} co-host?` : `Stop ${target.model.name}?`) : `Stop the ${target.stack.name} stack?`) : 'Stop'
   const command = target ? (target.kind === 'model' ? (target.model.commands.stop ?? null) : target.stack.commands.stop) : null
   const others = target?.kind === 'model' ? stopsWith(target.model, target.all) : []
+  // tt-model stops the unnamed instance of a bundle only together with its other instances: name each, and whose
+  const along = target?.kind === 'model' ? alsoStops(target.model, target.all) : []
+  const alongTheirs = along.filter((m) => STARTER[m.started_by])
   const description =
     target?.kind === 'stack'
       ? 'Stops every instance this stack file started, and nothing else.'
       : target && target.model.chips.length === 0
         ? 'It runs on the CPU, so no chip is freed.'
         : target
-          ? `tt stops its container and frees ${chipsLabel(target.model.chips)}.`
+          ? `tt stops its container${along.length ? ` and ${along.length === 1 ? 'one other' : `${along.length} others`},` : ''} and frees ${chipsLabel([...target.model.chips, ...along.flatMap((m) => m.chips)])}.`
           : ''
   // a closed Stop dialog leaves nothing in the page (a native <dialog> stays in the DOM otherwise, and a second
   // StopDialog nested in the Serve dialog would duplicate every test id)
@@ -93,14 +97,22 @@ export function StopDialog({ target, onClose }: { target: StopTarget | null; onC
                 {target.model.name} shares one container with {others.map((o) => o.name).join(', ')} (the {target.model.group} co-host): they stop too.
               </Admonition>
             )}
+            {along.length > 0 && (
+              <Admonition variant="warning" subtle size="sm" data-testid="stop-also">
+                {along.map((m) => `${m.group ?? m.name} (${chipsLabel(m.chips)})`).join(', ')} {along.length === 1 ? 'stops' : 'stop'} too: tt-model cannot stop{' '}
+                {target.model.group ?? target.model.name} without the other instances of {target.model.bundle || target.model.model}.
+                {alongTheirs.map((m) => ` ${m.group ?? m.name} was started by ${STARTER[m.started_by]}${m.owner ? ` (its container runs as ${m.owner})` : ''}, not by TT-Robotics.`).join('')}
+              </Admonition>
+            )}
             {target.model.stack && (
               <Typography variant="copy-sm" className="text-vesper-text-secondary">
                 The {target.model.stack} stack started it; the rest of that stack keeps running.
               </Typography>
             )}
             {STARTER[target.model.started_by] && (
-              <Admonition variant="warning" subtle size="sm">
-                It was started by {STARTER[target.model.started_by]}, not by TT-Robotics. Make sure nobody needs it.
+              <Admonition variant="warning" subtle size="sm" data-testid="stop-not-ours">
+                It was started by {STARTER[target.model.started_by]}
+                {target.model.owner ? ` (its container runs as ${target.model.owner})` : ''}, not by TT-Robotics. Make sure nobody needs it.
               </Admonition>
             )}
           </>

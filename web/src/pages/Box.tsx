@@ -16,7 +16,7 @@ import { TextButton } from '@tenstorrent/vesper/text-button'
 import { addToast } from '@tenstorrent/vesper/toast'
 import { Typography } from '@tenstorrent/vesper/typography'
 import type { BoxChip, BoxDevice, BoxModel, PipelineStep } from '@/lib/api/types'
-import { cardsOf, GROUP_STATE_LABEL, groupName, groupState, serveFor, useBoxStatus, type GroupState } from '@/lib/box'
+import { cardsOf, GROUP_STATE_LABEL, groupName, groupState, serveFor, summarizeBox, useBoxStatus, type GroupState } from '@/lib/box'
 import { copyText } from '@/lib/clipboard'
 import { cn } from '@/lib/cn'
 import { usePipeline } from '@/lib/jobs'
@@ -33,6 +33,7 @@ const DOT: Record<GroupState, { state: StatusIndicatorState; animated?: boolean 
   down: { state: 'error' },
   off: { state: 'cancelled' },
   idle: { state: 'cancelled' },
+  not_started: { state: 'cancelled' },
 }
 
 const TILE: Record<GroupState, string> = {
@@ -43,6 +44,7 @@ const TILE: Record<GroupState, string> = {
   down: 'bg-vesper-red-400',
   off: 'bg-vesper-stone-300',
   idle: 'bg-vesper-stone-300',
+  not_started: 'bg-vesper-stone-300',
 }
 
 const ms = (v: number | null | undefined) => (v == null ? '---' : v >= 1000 ? `${(v / 1000).toFixed(2)} s` : `${v.toFixed(1)} ms`)
@@ -76,9 +78,12 @@ function Metric({ label, value, percent }: { label: string; value: string | null
   )
 }
 
-/** What a model that does not answer is doing: its group is booting, off (optional) or down. */
-function modelDown(state: GroupState, serve: PipelineStep | undefined): 'booting' | 'off' | 'down' {
+type ModelDown = 'booting' | 'off' | 'down' | 'not started'
+
+/** What a model that does not answer is doing: its group is booting, off (optional), never started or down. */
+function modelDown(state: GroupState, serve: PipelineStep | undefined): ModelDown {
   if (state === 'booting' || state === 'starting') return 'booting'
+  if (state === 'not_started') return 'not started'
   return state === 'off' || serve?.optional ? 'off' : 'down'
 }
 
@@ -123,6 +128,11 @@ function DeviceCard({ chip, device, serve }: { chip: BoxChip; device: BoxDevice 
       <div className="flex flex-col items-center gap-vesper-3">
         <Glyph state={state} />
         <StatusIndicator as="span" state={DOT[state].state} animated={DOT[state].animated} label={GROUP_STATE_LABEL[state]} className={MONO_STATUS} />
+        {serve?.held_by && (state === 'not_started' || state === 'blocked') && (
+          <Typography as="span" variant="copy-xs" className="max-w-full truncate text-vesper-text-secondary" title={serve.held_by} data-testid={`device-${chip.id}-held`}>
+            Runs {serve.held_by}
+          </Typography>
+        )}
       </div>
       <div className="flex flex-col gap-vesper-2">
         <div className="flex items-center gap-vesper-2">
@@ -185,10 +195,11 @@ function CardGroup({ index, board, chips, devices, serves }: { index: number; bo
   )
 }
 
-function ModelHealth({ model, why }: { model: BoxModel; why: 'booting' | 'off' | 'down' }) {
+function ModelHealth({ model, why }: { model: BoxModel; why: ModelDown }) {
   if (model.healthy) return <StatusIndicator as="span" state={model.busy ? 'progress' : 'ready'} label={model.busy ? 'Busy' : 'Answering'} className={MONO_STATUS} />
   if (why === 'booting') return <StatusIndicator as="span" state="progress" animated label="Booting" className={MONO_STATUS} />
   if (why === 'off') return <StatusIndicator as="span" state="cancelled" label="Off" className={MONO_STATUS} />
+  if (why === 'not started') return <StatusIndicator as="span" state="cancelled" label="Not started" className={MONO_STATUS} />
   return <StatusIndicator as="span" state="error" label="Down" className={MONO_STATUS} />
 }
 
@@ -262,10 +273,12 @@ function ModelsTable({ chips, serves, onLogs }: { chips: BoxChip[]; serves: Pipe
   )
 }
 
-/** A serve step's state in the board's words: ready, booting, blocked, absent (an optional group is off, not down). */
+/** A serve step's state in the board's words: ready, booting, blocked, absent (an optional group is off, not down; one
+ *  nobody asked for is not started, tacit#9). */
 function serveLabels(step: PipelineStep) {
-  const off = step.optional ? 'Off' : 'Down'
-  return { done: 'Serving', running: step.state === 'booting' ? 'Booting' : 'Starting', idle: off, failed: step.state === 'blocked' ? 'Blocked' : off, cancelled: 'Stopped', waiting: off } as const
+  const asked = step.requested !== false
+  const off = !asked ? 'Not started' : step.optional ? 'Off' : 'Down'
+  return { done: 'Serving', running: step.state === 'booting' ? 'Booting' : 'Starting', idle: off, failed: step.state === 'blocked' && asked ? 'Blocked' : off, cancelled: 'Stopped', waiting: off } as const
 }
 
 /**
@@ -286,8 +299,14 @@ export default function BoxPage() {
   const down = chips.filter((c) => ['down', 'idle', 'blocked'].includes(stateOf(c)) && !optional(c))
   const booting = chips.filter((c) => stateOf(c) === 'booting' && !optional(c))
   const starting = chips.filter((c) => stateOf(c) === 'starting' && !optional(c))
-  const optionalOff = chips.filter((c) => stateOf(c) !== 'serving' && optional(c))
+  const optionalOff = chips.filter((c) => stateOf(c) !== 'serving' && stateOf(c) !== 'not_started' && optional(c))
   const blocked = chips.filter((c) => stateOf(c) === 'blocked')
+  // the reference app's models were never started (no `demo up`): their groups are not down, nobody asked for them (tacit#9)
+  const notStarted = chips.filter((c) => stateOf(c) === 'not_started')
+  const oneNotStarted = notStarted.length === 1 && chips.length > 1
+  const held = notStarted.filter((c) => serveFor(c, serves)?.held_by)
+  const heldNeeded = held.filter((c) => !optional(c))   // `demo up` waits for these chips; an optional group is skipped
+  const summary = summarizeBox(data, box.isError, serves)
   const badDevices = devices.filter((d) => d.dram_status && d.dram_status !== 'ok')
   const cards = cardsOf(chips)
   const logsCommand = logsFor ? serves.find((s) => s.runs_on === `chip:${logsFor.chip.id}`)?.logs_command : null
@@ -297,7 +316,7 @@ export default function BoxPage() {
       <div className="flex items-center justify-end gap-vesper-5 p-vesper-6">
         {data && (
           <Typography as="span" variant="label-sm-mono" className="text-vesper-text-tertiary">
-            {data.host} · {data.totals.healthy}/{data.totals.models} models answering
+            {data.host} · {summary.total || !notStarted.length ? `${summary.healthy}/${summary.total} models answering` : "reference app's models not started"}
           </Typography>
         )}
         <Button
@@ -331,6 +350,23 @@ export default function BoxPage() {
         {blocked.length > 0 && (
           <Admonition variant="danger" className="mx-auto w-full max-w-3xl">
             {blocked.map((c) => `${groupName(c)} on chip ${c.id}: ${serveFor(c, serves)?.summary || 'something else holds the chip'}`).join('. ')}.
+          </Admonition>
+        )}
+        {notStarted.length > 0 && (
+          <Admonition variant="info" subtle className="mx-auto w-full max-w-3xl" data-testid="box-not-started">
+            {/* name what is not started, the models: the app itself may well run ("Reference app: running at …" on Models) */}
+            {notStarted.length === chips.length ? (
+              <>
+                The reference app&apos;s models are not started (<code className="font-vesper-mono">tt robotics demo up</code> has not run here): nothing is down.
+              </>
+            ) : (
+              // another group was asked for and may be down (red alert above): say only that these were not asked for
+              `${notStarted.map((c) => `${groupName(c)} on chip ${c.id}`).join(', ')} ${oneNotStarted ? 'is' : 'are'} not started (nobody asked for ${oneNotStarted ? 'it' : 'them'}), so ${oneNotStarted ? 'it is' : 'they are'} not down.`
+            )}{' '}
+            {held.length > 0 && `${held.map((c) => `Chip ${c.id} runs ${serveFor(c, serves)?.held_by}`).join('; ')}. `}
+            <code className="font-vesper-mono">tt robotics demo up</code> serves {oneNotStarted ? 'it' : 'them'}
+            {heldNeeded.length > 0 && ` once chip${heldNeeded.length === 1 ? '' : 's'} ${heldNeeded.map((c) => c.id).join(', ')} ${heldNeeded.length === 1 ? 'is' : 'are'} free`}; the
+            Robotics pages (Models, Train, Datasets) do not need {oneNotStarted ? 'it' : 'them'}.
           </Admonition>
         )}
         {optionalOff.length > 0 && (

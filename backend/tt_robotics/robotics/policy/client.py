@@ -26,7 +26,20 @@ READ_TIMEOUT_S = 10.0
 
 
 class Unreachable(Exception):
-    """No answer from the server (refused, timed out)."""
+    """No answer from the server: refused, reset, closed early or timed out (any httpx transport error)."""
+
+
+class Starting(Exception):
+    """The server answers but is not ready for requests: HTTP 503 (which the contract allows while a server starts),
+    or a /health or /info that says `starting`."""
+
+
+class HttpError(Exception):
+    """An endpoint answered with an HTTP error: a failing server, not a document of another shape."""
+
+    def __init__(self, path: str, status: int, doc: Any):
+        self.path, self.status, self.doc = path, status, doc
+        super().__init__(f"{path}: HTTP {status}" + (f"; got {str(doc)[:300]}" if doc not in (None, "") else ""))
 
 
 class NoTarget(Exception):
@@ -70,6 +83,35 @@ def target(model: str | None) -> str:
     return rows[0].endpoint.rstrip("/")
 
 
+def _row_at(url: str, probe: bool):
+    """The `tt robotics status` row serving at `url`, else None: also when what runs cannot be read here."""
+    try:
+        from .. import running
+        rows = running.running(probe=probe)
+    except Exception:   # noqa: BLE001 - only a better message hangs on it, never the command
+        return None
+    return next((r for r in rows if r.endpoint.rstrip("/") == url.rstrip("/")), None)
+
+
+def starting(url: str) -> str | None:
+    """The name `tt robotics status` gives the model at `url` while its health is `starting` (its container is up, its
+    server does not answer yet), else None: also when nothing runs there or what runs cannot be read here."""
+    row = _row_at(url, probe=True)
+    return (row.group or row.name) if row is not None and row.health == "starting" else None
+
+
+def name_at(url: str) -> str | None:
+    """The name `tt robotics status` gives the model at `url` (what `logs` and `stop` take), else None."""
+    row = _row_at(url, probe=False)
+    return (row.group or row.name) if row is not None else None
+
+
+def bundle_at(url: str) -> str | None:
+    """The bundle `tt robotics status` says serves at `url` (a Hub id or a local package), else None."""
+    row = _row_at(url, probe=False)
+    return (row.bundle or row.model) if row is not None else None
+
+
 @dataclass
 class Reply:
     status: int
@@ -101,7 +143,7 @@ class HttpTransport:
         t0 = time.perf_counter()
         try:
             r = self._http.request(method, path, json=body, timeout=timeout)
-        except (httpx.ConnectError, httpx.TimeoutException, httpx.RemoteProtocolError) as e:
+        except httpx.TransportError as e:   # also a reset (ReadError) from a container whose server is not up yet
             raise Unreachable(f"{self.url}{path}: {type(e).__name__}: {e}") from None
         ms = 1000.0 * (time.perf_counter() - t0)
         try:
@@ -166,6 +208,10 @@ class PolicyClient:
     def raw_info(self) -> dict:
         if self._raw_info is None:
             r = self.transport.get("/info")
+            if r.status == 503:
+                raise Starting(f"{self.url}/info: HTTP 503; got {str(r.doc)[:300]}")
+            if not r.ok and r.status != 404:   # a failing server; one without /info at all is not on the contract
+                raise HttpError("/info", r.status, r.doc)
             if not r.ok:
                 raise contract.ContractError("info", [contract.FieldError("/info", f"HTTP {r.status}", got=r.doc)])
             self._raw_info = r.doc
@@ -175,12 +221,15 @@ class PolicyClient:
         return contract.parse("info", self.raw_info())
 
     def demo(self) -> contract.Demo | None:
-        """The server's demo request (and expected output), None when it ships none (404)."""
+        """The server's demo request (and expected output), None when it ships none (404). Raises Starting on a 503,
+        HttpError on another HTTP error, and ContractError only for a 200 answer of another shape."""
         r = self.transport.get("/demo")
         if r.status == 404:
             return None
+        if r.status == 503:
+            raise Starting(f"{self.url}/demo: HTTP 503; got {str(r.doc)[:300]}")
         if not r.ok:
-            raise contract.ContractError("demo", [contract.FieldError("/demo", f"HTTP {r.status}", got=r.doc)])
+            raise HttpError("/demo", r.status, r.doc)
         return contract.parse("demo", r.doc)
 
     def wire(self, body: dict) -> dict:
@@ -208,8 +257,9 @@ class PolicyClient:
 
 def connect(url: str | None = None, recorded: str | Path | None = None, record: Path | None = None):
     """The client for a live server (`url`, its answers saved to `record` if given) or a recording (`recorded`):
-    PolicyClient, or the adapter's client when `/info` is in X-VLA's shape. Raises Unreachable, or ContractError
-    when `/info` cannot be read."""
+    PolicyClient, or the adapter's client when `/info` is in X-VLA's shape. Raises Unreachable, Starting (a 503
+    from `/info`), HttpError (another HTTP error), or ContractError when there is no `/info` or it is of another
+    shape."""
     from .adapter import adapt
 
     transport = RecordedTransport(recorded) if recorded is not None else HttpTransport(url or "", record)

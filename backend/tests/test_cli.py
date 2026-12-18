@@ -160,9 +160,44 @@ def test_ui_starts_the_app_when_it_is_not_running_and_records_it_for_demo_down(m
     res = runner.invoke(app, ["ui"])
     assert res.exit_code == 0 and res.stdout.strip() == "http://127.0.0.1:8711"
     assert started == [("127.0.0.1", None, 8710)]
-    assert stack.read_state()["app"] == {"started_by_tt_robotics": True, "pid": 4242, "port": 8711, "url": "http://127.0.0.1:8711"}
+    assert stack.read_state()["app"] == {"started_by_tt_robotics": True, "by": "ui", "pid": 4242, "port": 8711,
+                                         "url": "http://127.0.0.1:8711"}
     assert "ssh -L 8711:127.0.0.1:8711" in res.stderr
     stack.state_path().unlink()
+
+
+def test_demo_down_leaves_the_app_ui_started_and_ui_stop_stops_it(monkeypatch):
+    """Nate's QB2 test, finding 20: `demo down` also stopped the web app that `tt robotics ui` started. It stops what
+    `demo up` started; `ui --stop` (or `demo down --keep-models`, "only the app") stops the app."""
+    from tt_robotics import config, stack
+    from tt_robotics.cli.ui import Ui
+
+    class Box:
+        stopped: list[int] = []
+
+        def alive(self, pid):
+            return pid == 4242 and not self.stopped
+
+        def containers(self):
+            return []
+
+    box = Box()
+    stack.write_state({"recipe": "default", "groups": {}, "app": {"started_by_tt_robotics": True, "by": "ui", "pid": 4242,
+                                                                  "port": 8711, "url": "http://127.0.0.1:8711"}})
+    (config.RUN_DIR / "app.json").write_text(json.dumps({"pid": 4242, "url": "http://127.0.0.1:8711"}))
+    monkeypatch.setattr(stack, "stop_app", lambda b, wait=10.0: Box.stopped.append(4242) or "stopped")
+    out = stack.down(None, Ui(), box=box)
+    assert out["app"] == "left running" and Box.stopped == []
+    out = stack.down(None, Ui(), box=box, keep_models=True)
+    assert out["app"] == "stopped" and Box.stopped == [4242]
+    Box.stopped.clear()
+    stack.write_state({"recipe": "default", "groups": {}, "app": {"started_by_tt_robotics": True, "by": "ui", "pid": 4242}})
+    monkeypatch.setattr("tt_robotics.board.Box", lambda: box)
+    res = runner.invoke(app, ["ui", "--stop", "--json"])
+    assert res.exit_code == 0 and json.loads(res.stdout) == {"ok": True, "app": "stopped"} and Box.stopped == [4242]
+    assert stack.read_state()["app"] == {}
+    stack.state_path().unlink()
+    (config.RUN_DIR / "app.json").unlink()
 
 
 def test_an_app_started_without_the_web_build_says_so(monkeypatch, tmp_path):
@@ -207,3 +242,26 @@ def test_help_paragraphs_are_not_broken_where_the_docstring_was_wrapped():
     res = runner.invoke(app, ["serve", "--help"], env={"COLUMNS": "80"})
     assert "and draws the ready card; then come the next steps" in " ".join(res.stdout.split())
     assert "then\n come" not in res.stdout
+
+
+def test_a_long_note_wraps_between_words_with_its_later_lines_hung_under_the_text():
+    """e2e-new-4: notes printed as one line wider than the terminal were broken by it mid-word. `fill` breaks them
+    between words like a card's text: within the width, later lines hung under the text, a bundle id never split at
+    its hyphens, a word longer than a line (a path) kept whole rather than cut, and a command it is asked to keep
+    moved to the next line whole."""
+    from tt_robotics.cli.ui import fill
+    note = ("changh95/GR00T-N1.6-3B-p150 stalls while loading and never reports ready on this box (p300x2) so far. "
+            "A policy that does: tt robotics serve changh95/xvla-base-p150")
+    for width in (110, 80, 40):
+        lines = fill(note, width, "  · ").splitlines()
+        assert lines[0].startswith("  · ") and all(ln.startswith("    ") and ln[4] != " " for ln in lines[1:])
+        assert all(len(ln) <= width for ln in lines) and " ".join(ln.strip() for ln in lines) == f"· {note}"
+    assert fill(note, 40, "! ", rest="  ").splitlines()[1].startswith("  ") and "changh95/GR00T-N1.6-3B-p150" in fill(note, 20)
+    long_path = "/home/someone/.tt-robotics/data/policy/predict-127.0.0.1-20000.json"
+    assert fill(f"payload {long_path} kept", 30).splitlines() == ["payload", long_path, "kept"]
+    assert fill("short", 80, "   ") == "   short"
+    cmd = "tt robotics serve changh95/xvla-base-p150"
+    for width in (100, 80, 50, 30):
+        lines = fill(note, width, "! ", rest="  ", keep=(cmd,)).splitlines()
+        assert any(ln.strip() == cmd or ln.endswith(f" {cmd}") for ln in lines), width
+        assert " ".join(ln.strip() for ln in lines) == f"! {note}" and "\0" not in "".join(lines)
