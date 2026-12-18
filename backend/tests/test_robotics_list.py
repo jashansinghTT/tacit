@@ -182,6 +182,50 @@ def test_the_catalog_is_kept_for_a_while_and_refresh_reads_it_again(tt):
     assert len(tt.calls) == 2
 
 
+def test_reads_of_tt_at_the_same_time_each_keep_a_whole_copy(tt):
+    """The Models page reads the catalog several times at once (its list, status's roles, the box's verified ids).
+    Each read of tt wrote the same `.part` file and renamed it: one rename took the file from under the others, which
+    raised FileNotFoundError, a 500 on GET /api/robotics/models (8 reads at once, 3 rounds: 7 of 24 failed). Each
+    read now writes a temp file of its own; a reader of the copy always finds a whole one."""
+    import threading
+    copy = catalog._cache_file(catalog.tt_models()[1])
+    n, rounds, errors, torn = 16, 3, [], []
+    done = threading.Event()
+
+    def refresh(start: threading.Barrier) -> None:
+        start.wait()
+        try:
+            catalog.tt_models(refresh=True)
+        except Exception as e:  # noqa: BLE001  (any failure is what this test is for)
+            errors.append(e)
+
+    def read() -> None:
+        while not done.is_set():
+            try:
+                if not json.loads(copy.read_text())["payload"]["models"]:
+                    torn.append("a copy without models")
+            except (ValueError, KeyError, OSError) as e:
+                torn.append(e)
+
+    reader = threading.Thread(target=read)
+    reader.start()
+    for _ in range(rounds):
+        start = threading.Barrier(n)
+        threads = [threading.Thread(target=refresh, args=(start,)) for _ in range(n)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    done.set()
+    reader.join()
+    assert errors == [] and torn == []
+    assert len(tt.calls) == 1 + n * rounds
+    kept = json.loads(copy.read_text())
+    assert kept["argv"][1:] == ["model", "list", "--include-unverified", "--json", "--hw", "p300x2"]
+    assert kept["payload"]["models"] == [m for m in tt.payload["models"] if "p150x8" not in (m.get("hardware") or [])]
+    assert not [p.name for p in copy.parent.iterdir() if p.name.endswith(".part")]   # no temp file left behind
+
+
 def _xvla_now_cached(tt) -> None:
     """What tt reports once X-VLA's bundle and weights are on this box (a serve or a pull downloaded them)."""
     for r in tt.payload["models"]:

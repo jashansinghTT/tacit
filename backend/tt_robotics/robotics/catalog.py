@@ -28,7 +28,7 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from .. import commands, config, recipes
+from .. import atomic, commands, config, recipes
 from . import tools
 
 CACHE_TTL_S = 600.0
@@ -181,9 +181,7 @@ def invalidate() -> None:
             kept = json.loads(f.read_text())
             if not isinstance(kept, dict) or kept.get("dirty"):
                 continue
-            tmp = f.with_suffix(".part")
-            tmp.write_text(json.dumps({**kept, "dirty": True}))
-            tmp.replace(f)
+            atomic.write(f, json.dumps({**kept, "dirty": True}))
         except (OSError, ValueError):
             continue
 
@@ -218,9 +216,7 @@ def tt_models(all_: bool = False, refresh: bool = False, timeout: float = TT_TIM
         raise err from None
     now = time.time()
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".part")
-    tmp.write_text(json.dumps({"fetched_at": now, "asked_at": asked, "argv": argv, "payload": payload}))
-    tmp.replace(path)
+    atomic.write(path, json.dumps({"fetched_at": now, "asked_at": asked, "argv": argv, "payload": payload}))
     return payload, argv, now, None
 
 
