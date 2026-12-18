@@ -373,7 +373,7 @@ package's `tt_kernel_manifest.json`. Any other `tt serve` or tt-model flag after
 
 | Option | What it does |
 |---|---|
-| `--device-id N` | The chip(s) to serve it on: 3, or 0,1 for a two-chip bundle (default: the first free ones). |
+| `--device-id N`, `--chips N` | The chip(s) to serve it on: 3, or 0,1 for a two-chip bundle (default: the first free ones). `--chips` is the same, as `train` names it. |
 | `--port N` | Host port for its API (default: the first free one from 20000). |
 | `--profile NAME` | A bundle profile other than its default. |
 | `--yes`, `-y` | Serve an unverified bundle without asking (tt asks otherwise); with `--stack`, the stack's unverified bundles. |

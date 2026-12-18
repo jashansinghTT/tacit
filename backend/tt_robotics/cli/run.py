@@ -753,8 +753,11 @@ def register(app: typer.Typer) -> None:
                                                        "policy-perception), or a tt-model deployment file."),
         keep_going: bool = typer.Option(False, "--keep-going", help="--stack: keep the instances that came up when another "
                                                                    "fails (default: tt-model stops what it started)."),
-        device_id: str = typer.Option(None, "--device-id", help="The chip(s) to serve it on: 3, or 0,1 for a two-chip "
-                                                                 "bundle (default: the first free ones)."),
+        # --chips too: train and finetune call it that, and passed on to tt as typed it reached the policy server while
+        # the preflight and tt-model picked chip 0 (robotics e2e run, e2e-new-5 b)
+        device_id: str = typer.Option(None, "--device-id", "--chips", help="The chip(s) to serve it on: 3, or 0,1 for a "
+                                                                           "two-chip bundle (default: the first free ones). "
+                                                                           "--chips is the same, as train names it."),
         port: int = typer.Option(None, "--port", help="Host port for its API (default: the first free one from 20000)."),
         profile: str = typer.Option(None, "--profile", help="A bundle profile other than its default."),
         yes: bool = typer.Option(False, "--yes", "-y", help="Serve an unverified bundle without asking (tt asks otherwise); "

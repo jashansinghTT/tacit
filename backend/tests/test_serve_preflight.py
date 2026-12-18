@@ -143,6 +143,23 @@ def test_with_nothing_asked_it_picks_the_free_chip_and_port_and_hands_tt_what_wa
     assert tt() == [["serve", XVLA, "--yes"]]
 
 
+def test_chips_is_device_id_so_the_preflight_and_tt_model_name_the_same_chip(tt, monkeypatch):
+    """Robotics e2e run, 2026-12-17 (e2e-new-5 b, evidence 08): `serve X --chips 3 --dry-run`, train's name for the
+    flag, said "tt serves it on chip 0 (picked …)" and passed `--chips 3` on as typed, to the policy server's command,
+    while tt-model picked chip 0 itself. --chips is --device-id: the preflight checks chip 3, and tt gets --device-id."""
+    _box(monkeypatch)                                              # every chip free: without it, chip 0 is picked
+    res = _invoke("serve", XVLA, "--chips", "3", "--dry-run")
+    assert res.exit_code == 0, res.stderr
+    assert "preflight  tt serves it on chip 3 (as asked), port 20000" in res.stderr
+    assert tt()[-1] == ["serve", XVLA, "--device-id", "3", "--dry-run"] and "--chips" not in res.stderr
+    out = json.loads(_invoke("serve", XVLA, "--chips", "3", "--dry-run", "--json").stdout)
+    assert out["preflight"]["chips"] == [3] and out["preflight"]["summary"].startswith("tt serves it on chip 3 (as asked)")
+    assert out["command"] == f"tt serve {XVLA} --device-id 3 --dry-run --json"
+    _box(monkeypatch, **XVLA_HOLDS_3)                              # a held chip is refused under either name
+    res = _invoke("serve", RLDX, "--chips", "3")
+    assert res.exit_code == 1 and "Chip 3 is held by xvla-base-p150" in res.stderr
+
+
 def test_a_busy_default_port_moves_the_pick_up(tt, monkeypatch):
     _box(monkeypatch, open_ports={20000, 20001})
     pf = serving.preflight(XVLA)
